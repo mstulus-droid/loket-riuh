@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Loket Riuh · Rhadzor Arcade</title>
+<meta name="description" content="Kelola kantor bank yang kebanjiran nasabah: pasang teller, ATM, CS, analis kredit, dan satpam. Layani setoran, tarikan, dan kredit, hadang penipu, jaga kas dan reputasi.">
+<meta name="theme-color" content="#0f5257">
+<!-- Gagasan permainan (trafik bertipe, dua nyawa, tombol 3×, tips saat kalah) terilhami
+     pshenok/server-survival (MIT, © 2025 Kostyantyn Pshenychnyy). Kodenya ditulis sendiri, tidak disalin. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=DotGothic16&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0f5257;--teal2:#0b3d41;--cream:#f4ecd8;--paper:#fbf6ea;--ink:#1c1b19;--red:#d7263d;--mustard:#f2b134;--brass:#c9a55a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--teal2);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;touch-action:none;position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+
+/* HUD */
+#hud{display:flex;align-items:center;gap:10px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));background:var(--teal);color:var(--cream);border-bottom:3px solid var(--brass);min-height:54px}
+.hcell{display:flex;flex-direction:column;line-height:1.05}
+.hcell small{font-size:10px;letter-spacing:.14em;opacity:.7;font-weight:700}
+.hcell b{font-family:'Big Shoulders Display',sans-serif;font-size:22px;font-weight:900;letter-spacing:.02em}
+#kasV.neg{color:#ffb3b3}
+.repbar{width:clamp(60px,14vw,140px);height:9px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:4px}
+.repbar i{display:block;height:100%;width:70%;background:var(--mustard);transition:width .3s,background .3s}
+#clock{font-family:'DotGothic16',monospace;font-size:20px;color:#ff5a6b;background:#140c0d;padding:2px 8px;border-radius:4px;box-shadow:inset 0 0 0 1px #3a1d21;text-shadow:0 0 6px rgba(255,60,80,.7)}
+.sp{flex:1}
+.hbtn{font:800 14px 'Plus Jakarta Sans';color:var(--teal2);background:var(--cream);border:0;border-radius:8px;padding:8px 12px;min-height:40px;min-width:44px;cursor:pointer;box-shadow:0 2px 0 var(--brass)}
+.hbtn:active{transform:translateY(2px);box-shadow:none}
+.hbtn.on{background:var(--mustard)}
+
+/* papan */
+#wrap{position:relative;overflow:hidden;background:#e9dfc6}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#banner{position:absolute;left:50%;top:10px;transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 12px 10px;min-width:min(340px,92vw);max-width:94vw;box-shadow:0 6px 0 rgba(0,0,0,.18);pointer-events:auto;z-index:3}
+#banner.on{transform:translate(-50%,0)}
+#banner h3{font:900 20px 'Big Shoulders Display';letter-spacing:.04em;color:var(--red);display:flex;align-items:center;gap:8px}
+#banner p{font-size:13px;font-weight:500;margin-top:2px}
+#banner .bt{height:5px;background:#e5dac0;border-radius:3px;margin-top:7px;overflow:hidden}
+#banner .bt i{display:block;height:100%;background:var(--red);width:100%}
+#banner button{margin-top:7px}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:var(--cream);font-size:13px;font-weight:700;padding:8px 14px;border-radius:20px;white-space:nowrap;pointer-events:none;transition:opacity .4s;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#hint.off{opacity:0}
+#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:all .35s;background:var(--teal);color:var(--cream);border:3px solid var(--brass);border-radius:14px;padding:12px 20px;text-align:center;pointer-events:none;z-index:2}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast b{display:block;font:900 26px 'Big Shoulders Display';letter-spacing:.04em}
+#toast span{font-size:13px;font-weight:700;opacity:.9}
+
+/* toolbar */
+#tools{display:flex;gap:6px;padding:7px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--teal2);overflow-x:auto;scrollbar-width:none}
+#tools::-webkit-scrollbar{display:none}
+.tool{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 5px;border-radius:10px;border:2px solid transparent;background:#16595e;color:var(--cream);cursor:pointer;font:inherit}
+.tool .ic{width:26px;height:18px;border-radius:4px;border:2px solid rgba(0,0,0,.35)}
+.tool .nm{font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.tool .pr{font-family:'Big Shoulders Display';font-weight:700;font-size:13px;color:var(--mustard)}
+.tool.sel{border-color:var(--mustard);background:#1f6d73}
+.tool.poor{opacity:.45}
+
+/* overlay */
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s;z-index:10;padding:16px}
+.overlay.on{opacity:1;visibility:visible}
+.overlay:not(.on) *{pointer-events:none !important}
+.dim{background:rgba(11,61,65,.82);backdrop-filter:blur(3px)}
+
+/* layar judul: dinding kantor cabang dengan papan nama, papan antrean LED, dan mesin karcis */
+#menu{background:
+  radial-gradient(ellipse at 50% 0%,rgba(255,240,200,.18),transparent 60%),
+  repeating-linear-gradient(90deg,#0f5257 0 46px,#0d4b50 46px 48px),var(--teal);flex-direction:column;gap:clamp(10px,2.4vh,22px);overflow:auto}
+.plaque{position:relative;background:linear-gradient(#d8b96c,#b08a3e);padding:10px clamp(18px,5vw,40px) 12px;border-radius:6px;box-shadow:0 8px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5);text-align:center}
+.plaque::before,.plaque::after{content:"";position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d8,#7a5d22);transform:translateY(-50%)}
+.plaque::before{left:8px}.plaque::after{right:8px}
+.plaque small{display:block;font:800 11px 'Plus Jakarta Sans';letter-spacing:.32em;color:#4a3712}
+.plaque h1{font:900 clamp(46px,11vw,96px)/.9 'Big Shoulders Display';letter-spacing:.03em;color:#2b1f08;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.led{background:#120a0b;border:6px solid #2a2a2a;border-radius:8px;padding:10px clamp(14px,4vw,28px);display:grid;grid-template-columns:auto auto;gap:4px 26px;align-items:end;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.led small{font:400 13px 'DotGothic16';color:#8f3b45;letter-spacing:.12em}
+.led b{font:400 clamp(40px,9vw,68px)/1 'DotGothic16';color:#ff3048;text-shadow:0 0 10px rgba(255,40,60,.8),0 0 2px #ff9aa6}
+.led b.lk{color:#ffb030;text-shadow:0 0 10px rgba(255,170,40,.75)}
+.tagline{max-width:440px;text-align:center;color:var(--cream);font-weight:500;font-size:clamp(13px,2vw,15px);line-height:1.5}
+.ticket{position:relative;display:flex;align-items:stretch;background:var(--paper);border-radius:6px;box-shadow:0 7px 0 rgba(0,0,0,.25);cursor:pointer;border:0;font:inherit;color:var(--ink);transition:transform .12s}
+.ticket:hover{transform:translateY(-2px) rotate(-.6deg)}
+.ticket:active{transform:translateY(3px)}
+.ticket .main{padding:12px 22px;text-align:left}
+.ticket .main small{display:block;font:800 10px 'Plus Jakarta Sans';letter-spacing:.24em;color:#8a7a55}
+.ticket .main strong{font:900 34px/1 'Big Shoulders Display';letter-spacing:.04em;color:var(--teal)}
+.ticket .stub{border-left:2px dashed #c9bb95;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;font-size:12px;font-weight:700;color:#5b5137}
+.ticket .stub span{font:900 22px 'Big Shoulders Display';color:var(--red)}
+.ticket::before,.ticket::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--teal);left:calc(100% - var(--stub,92px) - 8px)}
+.ticket::before{top:-8px}.ticket::after{bottom:-8px}
+.corner{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:6px;z-index:11}
+.corner button{font:800 12px 'Plus Jakarta Sans';background:rgba(0,0,0,.25);color:var(--cream);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:9px 11px;min-width:40px;cursor:pointer}
+.corner button.on{background:var(--mustard);color:var(--ink)}
+.backlink{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:11}
+.backlink a{color:var(--cream);opacity:.75;font:800 11px 'Plus Jakarta Sans';letter-spacing:.14em;text-decoration:none}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:18px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.card h2{font:900 40px/1 'Big Shoulders Display';letter-spacing:.04em;color:var(--teal)}
+.card .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.card .stats div{background:#efe5cc;border-radius:8px;padding:7px 4px}
+.card .stats small{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;color:#7a6b47}
+.card .stats b{font:900 24px 'Big Shoulders Display'}
+.card .tips{text-align:left;font-size:13px;line-height:1.45;background:#fff;border-left:4px solid var(--red);padding:8px 10px;border-radius:4px;margin-bottom:14px}
+.card .tips li{margin-left:16px;margin-top:3px}
+.card .nb{color:var(--red);font:900 18px 'Big Shoulders Display';letter-spacing:.1em;margin-top:4px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.big{font:900 20px 'Big Shoulders Display';letter-spacing:.08em;padding:10px 22px;border-radius:10px;border:0;cursor:pointer;background:var(--teal);color:var(--cream);box-shadow:0 4px 0 var(--teal2)}
+.big.alt{background:#e2d6b8;color:var(--ink);box-shadow:0 4px 0 #b9ab86}
+.big:active{transform:translateY(3px);box-shadow:none}
+@media (max-height:520px){
+  .plaque h1{font-size:44px}.led b{font-size:36px}.tagline{display:none}#menu{gap:8px}
+  #hud{min-height:44px;padding-top:4px;padding-bottom:4px}.hcell b{font-size:18px}
+  .tool{padding:3px 6px}.tool .ic{display:none}
+}
+@media (max-width:560px){
+  .hcell.hide-s{display:none}
+  #hud{gap:7px}.hbtn{padding:7px 9px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="hcell"><small data-key="kas">KAS</small><b id="kasV">0</b></div>
+    <div class="hcell"><small data-key="rep">REPUTASI</small><div class="repbar"><i id="repI"></i></div></div>
+    <div class="hcell"><small id="dayL">HARI 1</small><span id="clock">08:00</span></div>
+    <div class="hcell hide-s"><small data-key="served">DILAYANI</small><b id="srvV">0</b></div>
+    <div class="sp"></div>
+    <button class="hbtn" id="spdB">1×</button>
+    <button class="hbtn" id="pauseB">❚❚</button>
+  </header>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="banner"><h3><span id="bIc"></span><span id="bT"></span></h3><p id="bD"></p><button class="hbtn" id="bFix" hidden></button><div class="bt"><i id="bBar"></i></div></div>
+    <div id="hint" class="off"></div>
+    <div id="toast"><b id="toastT"></b><span id="toastS"></span></div>
+  </div>
+  <nav id="tools"></nav>
+</div>
+
+<div id="menu" class="overlay on">
+  <div class="plaque"><small data-key="branch">KANTOR CABANG</small><h1 data-key="title">LOKET RIUH</h1></div>
+  <div class="led"><small data-key="ledNo">NOMOR ANTREAN</small><small data-key="ledCounter">LOKET</small><b id="ledN">A-001</b><b class="lk" id="ledL">3</b></div>
+  <p class="tagline" data-key="tagline"></p>
+  <button class="ticket" id="playBtn"><div class="main"><small data-key="take">AMBIL NOMOR</small><strong data-key="play">BUKA KANTOR</strong></div><div class="stub"><span id="bestV">0</span><em data-key="bestL" style="font-style:normal">rekor dilayani</em></div></button>
+</div>
+<div id="pauseOv" class="overlay dim"><div class="card"><h2 data-key="paused">ISTIRAHAT</h2><p style="margin:10px 0 16px;font-size:14px" data-key="pausedS"></p><div class="row"><button class="big" id="resumeB" data-key="resume">LANJUT</button><button class="big alt" id="menuB" data-key="menu">MENU</button></div></div></div>
+<div id="overOv" class="overlay dim"><div class="card">
+  <h2 id="overT"></h2><div class="nb" id="newBest" hidden data-key="newBest">★ REKOR BARU ★</div>
+  <div class="stats"><div><small data-key="served">DILAYANI</small><b id="oS">0</b></div><div><small data-key="days">HARI</small><b id="oD">0</b></div><div><small data-key="caught">PENIPU DITANGKAP</small><b id="oC">0</b></div></div>
+  <ul class="tips" id="tips"></ul>
+  <div class="row"><button class="big" id="retryB" data-key="retry">BUKA LAGI</button><button class="big alt" id="menuB2" data-key="menu">MENU</button></div>
+</div></div>
+<div class="corner"><button id="langId">ID</button><button id="langEn">EN</button><button id="sndB">♪</button></div>
+<div class="backlink" id="backL"><a href="https://studio.rhadzor.id/games.html">← RHADZOR ARCADE</a></div>
+
+<script>
+'use strict';
+const store={
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const $=id=>document.getElementById(id);
+
+// ---------------------------------------------------------------- bahasa
+const I18N={
+ id:{title:'LOKET RIUH',branch:'KANTOR CABANG',ledNo:'NOMOR ANTREAN',ledCounter:'LOKET',
+  tagline:'Pintu dibuka jam delapan dan nasabah langsung berdatangan. Pasang teller, ATM, CS, analis, dan satpam. Layani semua sebelum kesabaran mereka habis, dan jangan sampai penipu lolos ke loket.',
+  take:'AMBIL NOMOR',play:'BUKA KANTOR',bestL:'rekor dilayani',kas:'KAS',rep:'REPUTASI',served:'DILAYANI',day:'HARI',days:'HARI',caught:'PENIPU DITANGKAP',
+  paused:'ISTIRAHAT',pausedS:'Nasabah menunggu dengan sabar. Untuk sementara.',resume:'LANJUT',menu:'MENU',retry:'BUKA LAGI',newBest:'★ REKOR BARU ★',
+  overRep:'KANTOR SEPI',overKas:'KAS JEBOL',
+  t_teller:'Teller',t_atm:'ATM',t_cs:'CS',t_analis:'Analis',t_satpam:'Satpam',t_jual:'Bongkar',
+  n_S:'S',n_T:'T',n_R:'R',n_K:'K',n_K2:'K',
+  w_S:'setor',w_T:'tarik tunai',w_R:'buka rekening',w_K:'kredit',w_K2:'kredit',
+  hint0:'Ketuk lantai untuk memasang Teller. Nasabah masuk dari pintu.',
+  hint1:'Pasang CS untuk nasabah buka rekening (R).',
+  hint2:'Mulai hari 2 datang nasabah kredit (K) dan penipu. Siapkan Analis dan Satpam.',
+  empty:'KOSONG',refill:'Isi ulang',dayDone:'HARI {d} SELESAI',daySub:'Dilayani {s} · Gaji −{g}',
+  ev_gajian:'TANGGAL GAJIAN',evd_gajian:'Antrean tarik tunai membludak.',
+  ev_promo:'PROMO TAMASHA',evd_promo:'Hadiah undian bikin nasabah ramai menyetor. Setoran bernilai 1,5×.',
+  ev_lambat:'CORE BANKING LAMBAT',evd_lambat:'Semua loket melayani dua kali lebih lama.',fix_lambat:'Telepon TI · {c}',
+  ev_penipu:'ROMBONGAN PENIPU',evd_penipu:'Banyak penipu menyamar jadi nasabah. Satpam siaga!',
+  fl_fraud:'PENIPU!',fl_caught:'TERTANGKAP',fl_angry:'pulang kesal',
+  tip_fraud:'Penipu lolos {n} kali. Satpam menangkap 85% penipu yang lewat radiusnya, jadi pasang dekat pintu.',
+  tip_none:'{n} nasabah {w} pulang karena belum ada {s}.',
+  tip_queue:'{n} nasabah pulang karena antrean terlalu lama. Tambah loket, atau ATM untuk tarik tunai yang lebih cepat.',
+  tip_wage:'Gaji pegawai melebihi pemasukan. Jangan membangun lebih cepat daripada kedatangan nasabah.',
+  tip_atm:'ATM kosong dibiarkan lama. Ketuk ATM yang bertanda KOSONG untuk mengisi ulang.',
+  tip_gen:'Coba susun loket dekat pintu supaya nasabah tidak lama berjalan.'},
+ en:{title:'COUNTER RUSH',branch:'BRANCH OFFICE',ledNo:'NOW SERVING',ledCounter:'COUNTER',
+  tagline:'Doors open at eight and the customers pour in. Place tellers, ATMs, service desks, loan officers and guards. Serve everyone before their patience runs out, and never let a fraudster reach the counter.',
+  take:'TAKE A NUMBER',play:'OPEN BRANCH',bestL:'best served',kas:'CASH',rep:'REPUTATION',served:'SERVED',day:'DAY',days:'DAYS',caught:'FRAUD CAUGHT',
+  paused:'BREAK',pausedS:'Customers are waiting patiently. For now.',resume:'RESUME',menu:'MENU',retry:'OPEN AGAIN',newBest:'★ NEW BEST ★',
+  overRep:'BRANCH DESERTED',overKas:'OUT OF CASH',
+  t_teller:'Teller',t_atm:'ATM',t_cs:'Desk',t_analis:'Loans',t_satpam:'Guard',t_jual:'Remove',
+  n_S:'D',n_T:'W',n_R:'A',n_K:'L',n_K2:'L',
+  w_S:'deposit',w_T:'withdrawal',w_R:'new account',w_K:'loan',w_K2:'loan',
+  hint0:'Tap the floor to place a Teller. Customers enter through the door.',
+  hint1:'Place a service Desk for new accounts (A).',
+  hint2:'From day 2, loan customers (L) and fraudsters arrive. Get a Loan officer and a Guard.',
+  empty:'EMPTY',refill:'Refill',dayDone:'DAY {d} DONE',daySub:'Served {s} · Wages −{g}',
+  ev_gajian:'PAYDAY',evd_gajian:'A flood of cash withdrawals.',
+  ev_promo:'SAVINGS PROMO',evd_promo:'A prize draw brings in depositors. Deposits pay 1.5×.',
+  ev_lambat:'CORE SYSTEM LAG',evd_lambat:'Every counter takes twice as long.',fix_lambat:'Call IT · {c}',
+  ev_penipu:'FRAUD RING',evd_penipu:'Fraudsters disguised as customers. Guards on alert!',
+  fl_fraud:'FRAUD!',fl_caught:'CAUGHT',fl_angry:'left angry',
+  tip_fraud:'Fraudsters got through {n} times. A Guard catches 85% of fraudsters passing through their radius, so put one near the door.',
+  tip_none:'{n} {w} customers left because there was no {s}.',
+  tip_queue:'{n} customers left after waiting too long. Add counters, or ATMs for faster withdrawals.',
+  tip_wage:'Wages outran income. Don\'t build faster than customers arrive.',
+  tip_atm:'ATMs sat empty too long. Tap an ATM marked EMPTY to refill it.',
+  tip_gen:'Place counters close to the door so customers walk less.'}
+};
+let LANG=store.get('rhadzor-lang')||'id';
+function T(k,v){ let s=I18N[LANG][k]!==undefined?I18N[LANG][k]:k; if(v) for(const x in v) s=s.replace('{'+x+'}',v[x]); return s; }
+function applyLang(){
+  document.querySelectorAll('[data-key]').forEach(el=>{ const k=el.getAttribute('data-key'); if(I18N[LANG][k]!==undefined) el.innerHTML=I18N[LANG][k]; });
+  $('langId').classList.toggle('on',LANG==='id'); $('langEn').classList.toggle('on',LANG==='en');
+  document.documentElement.lang=LANG; document.title=T('title')+' · Rhadzor Arcade';
+  buildTools(); hud();
+}
+$('langId').onclick=()=>{LANG='id';store.set('rhadzor-lang','id');applyLang();};
+$('langEn').onclick=()=>{LANG='en';store.set('rhadzor-lang','en');applyLang();};
+
+// ---------------------------------------------------------------- suara (sintetis)
+let muted=store.get('lr_muted')==='1', AC=null;
+function tone(f,d,type='sine',vol=.08,slide=0){
+  if(muted) return;
+  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}
+}
+const SFX={ting:()=>{tone(1568,.25,'sine',.05);setTimeout(()=>tone(2093,.3,'sine',.035),70);},
+  build:()=>tone(330,.12,'square',.04,120), fraud:()=>{tone(140,.35,'sawtooth',.07,-60);},
+  caught:()=>{tone(660,.1,'triangle',.06);setTimeout(()=>tone(990,.14,'triangle',.06),90);},
+  angry:()=>tone(220,.18,'triangle',.04,-80), event:()=>{tone(880,.12,'square',.04);setTimeout(()=>tone(880,.12,'square',.04),180);},
+  day:()=>{tone(523,.15);setTimeout(()=>tone(659,.15),120);setTimeout(()=>tone(784,.25),240);}};
+function syncSnd(){ $('sndB').classList.toggle('on',!muted); }
+$('sndB').onclick=()=>{muted=!muted;store.set('lr_muted',muted?'1':'0');syncSnd();};
+
+// ---------------------------------------------------------------- aturan main
+// Uang dalam ribuan rupiah. Waktu dalam detik permainan.
+const ST={
+  teller:{cost:300,wage:40,serve:['S','T'],time:{S:3.2,T:2.8},col:'#0f5257',key:'1'},
+  atm:   {cost:200,wage:10,serve:['T'],time:{T:1.5},col:'#3a6ea5',stock:14,key:'2'},
+  cs:    {cost:280,wage:40,serve:['R','K'],time:{R:4.6,K:3.4},col:'#b5651d',key:'3'},
+  analis:{cost:450,wage:60,serve:['K2'],time:{K2:6},col:'#6b3fa0',key:'4'},
+  satpam:{cost:220,wage:30,serve:[],col:'#2d3436',radius:2.3,key:'5'},
+};
+const NEEDCOL={S:'#2e8b57',T:'#3a6ea5',R:'#d18f1b',K:'#6b3fa0',K2:'#6b3fa0'};
+const INCOME={S:14,T:9,R:24,K:0,K2:90};
+const WHO={S:'teller',T:'teller',R:'cs',K:'cs',K2:'analis'};
+const DAY=75, CAP=5, PATIENCE=28, REFILL=60, FIXCOST=120, CATCH=.85, START_KAS=1200, KAS_MIN=-300;
+const EVENTS={
+  gajian:{dur:22,ic:'💸',spawn:2,mix:{T:70,S:20,R:10}},
+  promo:{dur:22,ic:'🎟️',spawn:1.8,mix:{S:75,T:15,R:10},setor:1.5},
+  lambat:{dur:20,ic:'🐢',slow:2,fix:true},
+  penipu:{dur:18,ic:'🕵️',fraud:.35},
+};
+
+// keadaan (let tingkat atas supaya terbaca dari page.evaluate saat uji)
+let COLS=11,ROWS=7,TS=48,OX=0,OY=0,door={x:0,y:0},portrait=false;
+let stations=[],custs=[],floats=[],grid=[];
+let kas=START_KAS,rep=70,day=1,dayT=0,tAll=0,spawnAcc=0,served=0,speed=1;
+let running=false,paused=false,over=false,tool='teller',hover=null,built=false,ev=null,nextEv=0;
+let stat={};
+
+// ---------------------------------------------------------------- kanvas & tata letak
+const cv=$('cv'),cx=cv.getContext('2d'),wrap=$('wrap');
+let W=0,H=0,DPR=1,floorImg=null;
+function fit(){
+  DPR=Math.min(2,window.devicePixelRatio||1); W=wrap.clientWidth; H=wrap.clientHeight;
+  cv.width=W*DPR; cv.height=H*DPR; cx.setTransform(DPR,0,0,DPR,0,0);
+  const pad=portrait?18:30; // ruang di sisi pintu
+  TS=Math.floor(Math.min((W-(portrait?16:pad+16))/COLS,(H-(portrait?pad+16:16))/ROWS));
+  OX=Math.floor((W-COLS*TS+(portrait?0:pad))/2); OY=Math.floor((H-ROWS*TS-(portrait?pad:0))/2);
+  door= portrait? {x:OX+COLS*TS/2,y:OY+ROWS*TS+TS*.55} : {x:OX-TS*.55,y:OY+ROWS*TS/2};
+  floorImg=null;
+}
+function layoutFor(){
+  portrait = wrap.clientHeight > wrap.clientWidth*1.05;
+  if(portrait){COLS=6;ROWS=9;} else {COLS=11;ROWS=7;}
+  fit();
+}
+window.addEventListener('resize',()=>{ fit(); });
+
+function makeFloor(){
+  const c=document.createElement('canvas'); c.width=COLS*TS*DPR; c.height=ROWS*TS*DPR; const g=c.getContext('2d'); g.scale(DPR,DPR);
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    g.fillStyle=(x+y)%2?'#efe4c9':'#f4ebd3'; g.fillRect(x*TS,y*TS,TS,TS);
+    // bintik teraso
+    for(let i=0;i<6;i++){ g.fillStyle=['#c9b48a','#9fb4b0','#d9a48f'][i%3]; g.globalAlpha=.55; g.fillRect(x*TS+((x*37+y*53+i*71)%TS),y*TS+((x*29+y*41+i*97)%TS),2,2); }
+    g.globalAlpha=1;
+  }
+  g.strokeStyle='rgba(120,100,60,.18)'; g.lineWidth=1;
+  for(let x=0;x<=COLS;x++){g.beginPath();g.moveTo(x*TS+.5,0);g.lineTo(x*TS+.5,ROWS*TS);g.stroke();}
+  for(let y=0;y<=ROWS;y++){g.beginPath();g.moveTo(0,y*TS+.5);g.lineTo(COLS*TS,y*TS+.5);g.stroke();}
+  floorImg=c;
+}
+
+// ---------------------------------------------------------------- toolbar
+const TOOLS=['teller','atm','cs','analis','satpam','jual'];
+function buildTools(){
+  const n=$('tools'); n.innerHTML='';
+  for(const k of TOOLS){
+    const b=document.createElement('button'); b.className='tool'+(tool===k?' sel':''); b.dataset.t=k;
+    const col=k==='jual'?'#c0392b':ST[k].col;
+    b.innerHTML=`<span class="ic" style="background:${col}"></span><span class="nm">${T('t_'+k)}</span><span class="pr">${k==='jual'?'½':rp(ST[k].cost)}</span>`;
+    b.onclick=()=>{tool=k;buildTools();};
+    n.appendChild(b);
+  }
+  syncPoor();
+}
+function syncPoor(){ document.querySelectorAll('.tool').forEach(b=>{ const k=b.dataset.t; b.classList.toggle('poor',k!=='jual'&&kas<ST[k].cost); }); }
+function rp(n){ n=Math.round(n); const a=Math.abs(n), s=n<0?'−':''; if(a>=1000) return s+(a/1000).toFixed(a>=10000?0:1).replace('.',LANG==='id'?',':'.')+(LANG==='id'?' jt':'M'); return s+a+(LANG==='id'?' rb':'K'); }
+
+// ---------------------------------------------------------------- alur
+function reset(){
+  layoutFor(); stations=[];custs=[];floats=[]; grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+  kas=START_KAS;rep=70;day=1;dayT=0;tAll=0;spawnAcc=0;served=0;speed=1;over=false;paused=false;built=false;ev=null;nextEv=0;tool='teller';
+  stat={caught:0,fraud:0,leftNone:{},leftQueue:0,wageNeg:false,atmEmpty:0,payroll:0};
+  $('banner').classList.remove('on'); $('spdB').textContent='1×'; $('spdB').classList.remove('on');
+  buildTools(); hud(); setHint('hint0');
+}
+function startGame(){ reset(); running=true; ['menu','overOv','pauseOv'].forEach(i=>$(i).classList.remove('on')); $('backL').style.display='none'; document.querySelector('.corner').style.display='none'; }
+function toMenu(){ running=false; ['overOv','pauseOv'].forEach(i=>$(i).classList.remove('on')); $('menu').classList.add('on'); $('backL').style.display=''; document.querySelector('.corner').style.display=''; $('bestV').textContent=store.get('lr_best')||0; }
+function togglePause(){ if(!running||over) return; paused=!paused; $('pauseOv').classList.toggle('on',paused); }
+$('playBtn').onclick=startGame; $('retryB').onclick=startGame; $('menuB').onclick=toMenu; $('menuB2').onclick=toMenu;
+$('resumeB').onclick=togglePause; $('pauseB').onclick=togglePause;
+$('spdB').onclick=()=>{ speed=speed===1?3:1; $('spdB').textContent=speed+'×'; $('spdB').classList.toggle('on',speed===3); };
+
+let hintTimer=0;
+function setHint(k){ const h=$('hint'); if(!k){h.classList.add('off');return;} h.textContent=T(k); h.classList.remove('off'); hintTimer=9; }
+
+// ---------------------------------------------------------------- bangun
+function cellAt(px,py){ const x=Math.floor((px-OX)/TS), y=Math.floor((py-OY)/TS); return (x>=0&&y>=0&&x<COLS&&y<ROWS)?{x,y}:null; }
+function center(s){ return {x:OX+(s.cx+.5)*TS, y:OY+(s.cy+.5)*TS}; }
+function place(c){
+  const at=grid[c.y][c.x];
+  if(tool==='jual'){ if(at) removeStation(at); return; }
+  if(at){ if(at.type==='atm'&&at.stock<=0) refill(at); return; }
+  const d=ST[tool]; if(kas<d.cost) { SFX.angry(); return; }
+  const s={type:tool,cx:c.x,cy:c.y,queue:[],t:0,dur:0,stock:d.stock||0,pop:0};
+  grid[c.y][c.x]=s; stations.push(s); kas-=d.cost; SFX.build(); s.pop=1;
+  if(!built){ built=true; setHint(day===1?'hint1':null); }
+  for(const cu of custs) if(cu.state==='wait') cu.retry=0; // yang menunggu langsung mencoba lagi
+  hud();
+}
+function removeStation(s){
+  grid[s.cy][s.cx]=null; stations=stations.filter(x=>x!==s); kas+=Math.floor(ST[s.type].cost/2);
+  for(const cu of s.queue){ cu.target=null; cu.state='wait'; cu.retry=0; }
+  hud();
+}
+function refill(s){ if(kas<REFILL) return; kas-=REFILL; s.stock=ST.atm.stock; addFloat(center(s),'−'+rp(REFILL),'#3a6ea5'); SFX.build(); hud(); }
+
+// ---------------------------------------------------------------- nasabah
+function needMix(){
+  if(ev&&EVENTS[ev.id].mix) return EVENTS[ev.id].mix;
+  if(day===1) return {S:42,T:40,R:18};
+  return {S:32,T:36,R:16,K:Math.min(22,10+day*2)};
+}
+function pick(mix){ let tot=0; for(const k in mix) tot+=mix[k]; let r=Math.random()*tot; for(const k in mix){ r-=mix[k]; if(r<=0) return k; } return 'S'; }
+function fraudRate(){ if(ev&&EVENTS[ev.id].fraud) return EVENTS[ev.id].fraud; return day<2?0:Math.min(.28,.04+day*.025); }
+function spawnInterval(){ // reputasi tinggi menarik lebih banyak nasabah
+  let b=Math.max(.22,3.0*Math.pow(.8,day-1))*(1.25-rep/200); if(ev&&EVENTS[ev.id].spawn) b/=EVENTS[ev.id].spawn; return b; }
+const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'], CLOTH=['#e76f51','#2a9d8f','#e9c46a','#264653','#f4a261','#8ab17d','#b56576','#457b9d'];
+function spawn(){
+  if(custs.length>60) return;
+  const need=pick(needMix()), fraud=(need==='T'||need==='K')&&Math.random()<fraudRate()*2.2;
+  const pat=PATIENCE-Math.min(10,(day-1)*1.6); // makin hari makin tidak sabar
+  const c={x:door.x,y:door.y,need,fraud,pat,patMax:pat,state:'new',target:null,retry:0,checked:[],
+    skin:SKIN[(Math.random()*SKIN.length)|0],cloth:CLOTH[(Math.random()*CLOTH.length)|0],bob:Math.random()*6,reason:null};
+  custs.push(c); route(c);
+}
+function route(c){
+  const cands=stations.filter(s=>ST[s.type].serve.includes(c.need)&&!(s.type==='atm'&&s.stock<=0));
+  let best=null,bs=1e9;
+  for(const s of cands){ if(s.queue.length>=CAP) continue; const p=center(s); const sc=s.queue.length+Math.hypot(p.x-c.x,p.y-c.y)/TS/5; if(sc<bs){bs=sc;best=s;} }
+  if(best){ best.queue.push(c); c.target=best; c.state='walk'; c.reason=null; }
+  else { c.state='wait'; c.retry=.8; c.reason=cands.length?'full':'none'; if(!c.wx){ c.wx=door.x+(portrait?(Math.random()-.5)*TS*2:TS*(.9+Math.random()*.8)); c.wy=door.y+(portrait?-TS*(.9+Math.random()*.8):(Math.random()-.5)*TS*2); } }
+}
+function slotPos(s,i){
+  const p=center(s); let dx=door.x-p.x, dy=door.y-p.y; const L=Math.hypot(dx,dy)||1; dx/=L; dy/=L;
+  const d=(.72+i*.42)*TS; return {x:p.x+dx*d,y:p.y+dy*d};
+}
+function leave(c,angry){
+  if(c.target){ const q=c.target.queue; const i=q.indexOf(c); if(i>=0) q.splice(i,1); c.target=null; }
+  c.state='leave';
+  if(angry){ rep=Math.max(0,rep-3); addFloat(c,T('fl_angry'),'#c0392b'); SFX.angry();
+    if(c.reason==='none'){ stat.leftNone[c.need]=(stat.leftNone[c.need]||0)+1; } else stat.leftQueue++; }
+}
+function addFloat(p,txt,col){ floats.push({x:p.x,y:p.y-TS*.4,txt,col,t:1.4}); }
+
+// ---------------------------------------------------------------- kejadian
+function startEvent(){
+  const pool=['gajian','promo','lambat','penipu'].filter(k=>!(k==='penipu'&&day<3));
+  const id=pool[(Math.random()*pool.length)|0]; const d=EVENTS[id];
+  ev={id,t:d.dur,dur:d.dur};
+  $('bIc').textContent=d.ic; $('bT').textContent=T('ev_'+id); $('bD').textContent=T('evd_'+id);
+  const f=$('bFix'); f.hidden=!d.fix; if(d.fix) f.textContent=T('fix_'+id,{c:rp(FIXCOST)});
+  $('banner').classList.add('on'); SFX.event();
+}
+function endEvent(){ ev=null; $('banner').classList.remove('on'); nextEv=tAll+Math.max(8,20-day*2)+Math.random()*20; }
+$('bFix').onclick=()=>{ if(ev&&kas>=FIXCOST){ kas-=FIXCOST; endEvent(); hud(); } };
+
+// ---------------------------------------------------------------- langkah simulasi
+function update(dt){
+  tAll+=dt; dayT+=dt;
+  // datang
+  spawnAcc+=dt; let iv=spawnInterval(); while(spawnAcc>=iv){ spawnAcc-=iv; spawn(); }
+  // kejadian
+  if(day>=2){ if(!ev&&nextEv===0) nextEv=tAll+15+Math.random()*20; if(!ev&&tAll>=nextEv) startEvent(); }
+  if(ev){ ev.t-=dt; $('bBar').style.width=(ev.t/ev.dur*100)+'%'; if(ev.t<=0) endEvent(); }
+  const slow=ev&&EVENTS[ev.id].slow?EVENTS[ev.id].slow:1;
+
+  // loket melayani
+  for(const s of stations){
+    if(s.type==='satpam') continue;
+    if(s.type==='atm'&&s.stock<=0) stat.atmEmpty+=dt;
+    const c=s.queue[0];
+    if(!c) { s.t=0; continue; }
+    if(c.state!=='serving'){
+      const sp=slotPos(s,0);
+      if(c.state==='queue'&&Math.hypot(c.x-sp.x,c.y-sp.y)<3&&!(s.type==='atm'&&s.stock<=0)){
+        if(c.fraud){ // penipu sampai di loket
+          kas-=c.need==='K'?180:100; rep=Math.max(0,rep-5); stat.fraud++; addFloat(c,T('fl_fraud'),'#d7263d'); SFX.fraud();
+          c.fraud=false; c.wasFraud=true; leave(c,false); continue;
+        }
+        c.state='serving'; s.t=0; s.dur=ST[s.type].time[c.need]*(s.type==='atm'?1:slow);
+      }
+      continue;
+    }
+    s.t+=dt;
+    if(s.t>=s.dur){
+      s.queue.shift(); s.t=0;
+      let inc=INCOME[c.need]; if(c.need==='S'&&ev&&EVENTS[ev.id].setor) inc*=EVENTS[ev.id].setor;
+      if(s.type==='atm') s.stock--;
+      if(inc){ kas+=inc; addFloat(c,'+'+rp(inc),'#2e8b57'); }
+      if(c.need==='K'){ c.need='K2'; c.target=null; c.pat=Math.max(c.pat,16); c.patMax=Math.max(c.patMax,c.pat); route(c); }
+      else { served++; rep=Math.min(100,rep+.6); SFX.ting(); c.target=null; c.state='leave'; }
+    }
+  }
+  // nasabah bergerak
+  const spd=2.3*TS;
+  for(const c of custs){
+    c.bob+=dt*9;
+    if(c.state==='walk'||c.state==='queue'||c.state==='wait'){ c.pat-=dt; if(c.pat<=0){ leave(c,true); continue; } }
+    if(c.state==='wait'){ c.retry-=dt; moveTo(c,c.wx,c.wy,spd*.6,dt); if(c.retry<=0) route(c); }
+    else if(c.state==='walk'||c.state==='queue'){
+      const i=c.target.queue.indexOf(c), p=slotPos(c.target,i);
+      if(moveTo(c,p.x,p.y,spd,dt)) c.state='queue';
+    } else if(c.state==='leave'){ if(moveTo(c,door.x,door.y,spd*1.1,dt)) c.gone=true; }
+    // satpam memeriksa penipu yang lewat
+    if(c.fraud&&c.state!=='leave') for(const s of stations){ if(s.type!=='satpam'||c.checked.includes(s)) continue;
+      const p=center(s); if(Math.hypot(p.x-c.x,p.y-c.y)<ST.satpam.radius*TS){ c.checked.push(s);
+        if(Math.random()<CATCH){ stat.caught++; rep=Math.min(100,rep+1); kas+=30; addFloat(c,T('fl_caught'),'#0f5257'); SFX.caught(); c.fraud=false; c.caught=true; leave(c,false); c.gone=true; s.pop=1; break; } } }
+  }
+  custs=custs.filter(c=>!c.gone);
+  for(const f of floats) f.t-=dt; floats=floats.filter(f=>f.t>0);
+  if(hintTimer>0){ hintTimer-=dt; if(hintTimer<=0) setHint(null); }
+
+  // hari berganti
+  if(dayT>=DAY){
+    let g=0; for(const s of stations) g+=ST[s.type].wage; g=Math.round(g*(1+.12*(day-1))); kas-=g; // gaji naik 12%/hari stat.payroll+=g;
+    showToast(T('dayDone',{d:day}),T('daySub',{s:served,g:rp(g)})); SFX.day();
+    day++; dayT=0; if(day===2) setHint('hint2');
+    if(kas<KAS_MIN) stat.wageNeg=true;
+  }
+  if(rep<=0||kas<KAS_MIN) gameOver(rep<=0?'overRep':'overKas');
+}
+function moveTo(c,x,y,spd,dt){ const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy); if(d<2){c.x=x;c.y=y;return true;} const m=Math.min(d,spd*dt); c.x+=dx/d*m; c.y+=dy/d*m; return false; }
+let toastT=0;
+function showToast(a,b){ $('toastT').textContent=a; $('toastS').textContent=b; $('toast').classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>$('toast').classList.remove('on'),2200); }
+
+function gameOver(why){
+  over=true; running=false; $('banner').classList.remove('on');
+  $('overT').textContent=T(why); $('oS').textContent=served; $('oD').textContent=day; $('oC').textContent=stat.caught;
+  const best=+(store.get('lr_best')||0); $('newBest').hidden=served<=best; if(served>best) store.set('lr_best',served);
+  // tips: urutkan sebab menurut besar kerugiannya
+  const tips=[];
+  if(stat.fraud) tips.push([stat.fraud*5,T('tip_fraud',{n:stat.fraud})]);
+  for(const k in stat.leftNone){ const st=WHO[k]; tips.push([stat.leftNone[k]*2,T('tip_none',{n:stat.leftNone[k],w:T('w_'+k),s:T('t_'+st)})]); }
+  if(stat.leftQueue) tips.push([stat.leftQueue,T('tip_queue',{n:stat.leftQueue})]);
+  if(stat.wageNeg||why==='overKas') tips.push([8,T('tip_wage')]);
+  if(stat.atmEmpty>15) tips.push([stat.atmEmpty/4,T('tip_atm')]);
+  tips.sort((a,b)=>b[0]-a[0]); if(!tips.length) tips.push([0,T('tip_gen')]);
+  $('tips').innerHTML=tips.slice(0,2).map(t=>'<li>'+t[1]+'</li>').join('');
+  setTimeout(()=>$('overOv').classList.add('on'),500);
+}
+
+// ---------------------------------------------------------------- gambar
+function hud(){
+  $('kasV').textContent=rp(kas); $('kasV').classList.toggle('neg',kas<0);
+  const r=$('repI'); r.style.width=rep+'%'; r.style.background=rep>50?'#f2b134':rep>25?'#f08a24':'#d7263d';
+  $('dayL').textContent=T('day')+' '+day; const m=Math.floor(dayT/DAY*420); $('clock').textContent=String(8+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  $('srvV').textContent=served; syncPoor();
+}
+function rr(x,y,w,h,r){ cx.beginPath(); cx.roundRect(x,y,w,h,r); }
+function drawStation(s){
+  const p=center(s), d=ST[s.type], k=TS, pop=s.pop>0?1+s.pop*.15:1; s.pop=Math.max(0,s.pop-.06);
+  cx.save(); cx.translate(p.x,p.y); cx.scale(pop,pop);
+  // bayangan
+  cx.fillStyle='rgba(60,40,10,.18)'; rr(-k*.42,-k*.3,k*.86,k*.7,6); cx.fill();
+  if(s.type==='satpam'){
+    cx.strokeStyle='rgba(45,52,54,.22)'; cx.setLineDash([4,5]); cx.lineWidth=2; cx.beginPath(); cx.arc(0,0,d.radius*k,0,7); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle='rgba(45,52,54,.06)'; cx.fill();
+    person(0,-k*.02,'#2d3436','#e0ac69',k*1.05,true);
+  } else if(s.type==='atm'){
+    cx.fillStyle=d.col; rr(-k*.32,-k*.42,k*.64,k*.8,5); cx.fill();
+    cx.fillStyle='#cfe3f5'; rr(-k*.22,-k*.32,k*.44,k*.26,3); cx.fill();
+    cx.fillStyle='#1b2a3a'; rr(-k*.16,k*.05,k*.32,k*.06,2); cx.fill();
+    if(s.stock<=0){ cx.fillStyle='#d7263d'; rr(-k*.4,-k*.12,k*.8,k*.26,4); cx.fill(); cx.fillStyle='#fff'; cx.font=`800 ${k*.16}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(T('empty'),0,k*.01); }
+    else { cx.fillStyle='rgba(255,255,255,.85)'; cx.fillRect(-k*.22,k*.24,k*.44*(s.stock/d.stock),k*.05); }
+  } else {
+    // pegawai di balik meja
+    person(0,-k*.2,d.col,'#c68642',k*.95,false);
+    cx.fillStyle='#8a5a2b'; rr(-k*.44,-k*.04,k*.88,k*.34,5); cx.fill();
+    cx.fillStyle=d.col; rr(-k*.44,-k*.04,k*.88,k*.1,4); cx.fill();
+    cx.fillStyle='#fbf6ea'; cx.font=`800 ${k*.15}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(T('t_'+s.type).toUpperCase(),0,k*.19);
+  }
+  // progres layanan
+  if(s.queue[0]&&s.queue[0].state==='serving'&&s.dur){ cx.fillStyle='rgba(0,0,0,.2)'; cx.fillRect(-k*.4,-k*.5,k*.8,4); cx.fillStyle='#2e8b57'; cx.fillRect(-k*.4,-k*.5,k*.8*Math.min(1,s.t/s.dur),4); }
+  cx.restore();
+}
+function person(x,y,cloth,skin,k,cap){
+  cx.fillStyle=cloth; cx.beginPath(); cx.ellipse(x,y+k*.12,k*.2,k*.14,0,0,7); cx.fill();
+  cx.fillStyle=skin; cx.beginPath(); cx.arc(x,y-k*.08,k*.12,0,7); cx.fill();
+  if(cap){ cx.fillStyle='#1c1b19'; cx.beginPath(); cx.arc(x,y-k*.12,k*.125,Math.PI,0); cx.fill(); cx.fillRect(x-k*.15,y-k*.13,k*.3,k*.04); }
+}
+function drawCust(c){
+  const k=TS*1.0, y=c.y+(c.state==='walk'||c.state==='leave'||c.state==='wait'?Math.sin(c.bob)*1.5:0);
+  cx.fillStyle='rgba(60,40,10,.18)'; cx.beginPath(); cx.ellipse(c.x,c.y+k*.26,k*.2,k*.07,0,0,7); cx.fill();
+  person(c.x,y,c.cloth,c.skin,k,false);
+  if(c.state==='leave') return;
+  // gelembung kebutuhan + cincin kesabaran
+  const bx=c.x+k*.24, by=y-k*.4, r=k*.17;
+  cx.fillStyle='#fff'; cx.beginPath(); cx.arc(bx,by,r,0,7); cx.fill();
+  const f=Math.max(0,c.pat/c.patMax); cx.strokeStyle=f>.5?'#2e8b57':f>.25?'#f08a24':'#d7263d'; cx.lineWidth=2.5;
+  cx.beginPath(); cx.arc(bx,by,r,-Math.PI/2,-Math.PI/2+f*Math.PI*2); cx.stroke();
+  cx.fillStyle=NEEDCOL[c.need]; cx.font=`800 ${r*1.15}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(T('n_'+c.need),bx,by+1);
+  if(c.state==='wait'){ cx.fillStyle='#1c1b19'; cx.font=`800 ${r*1.2}px 'Plus Jakarta Sans'`; cx.fillText('?',c.x-k*.25,y-k*.35); }
+}
+function drawDoor(){
+  const k=TS; cx.save(); cx.translate(door.x,door.y); if(!portrait) cx.rotate(-Math.PI/2);
+  cx.fillStyle='#7a2e1f'; rr(-k*.9,-k*.22,k*1.8,k*.44,6); cx.fill();
+  cx.fillStyle='#a8d5e2'; cx.globalAlpha=.85; rr(-k*.78,-k*.12,k*.74,k*.24,3); cx.fill(); rr(k*.04,-k*.12,k*.74,k*.24,3); cx.fill(); cx.globalAlpha=1;
+  cx.restore();
+}
+function render(){
+  cx.clearRect(0,0,W,H);
+  // dinding luar
+  cx.fillStyle='#d8ccb0'; cx.fillRect(0,0,W,H);
+  cx.fillStyle='#0f5257'; cx.fillRect(OX-8,OY-8,COLS*TS+16,ROWS*TS+16);
+  if(!floorImg) makeFloor(); cx.drawImage(floorImg,OX,OY,COLS*TS,ROWS*TS);
+  drawDoor();
+  if(hover&&running&&!grid[hover.y][hover.x]&&tool!=='jual'){
+    const ok=kas>=ST[tool].cost; cx.fillStyle=ok?'rgba(15,82,87,.18)':'rgba(215,38,61,.18)'; cx.fillRect(OX+hover.x*TS,OY+hover.y*TS,TS,TS);
+    if(tool==='satpam'){ cx.strokeStyle='rgba(45,52,54,.35)'; cx.setLineDash([4,5]); cx.beginPath(); cx.arc(OX+(hover.x+.5)*TS,OY+(hover.y+.5)*TS,ST.satpam.radius*TS,0,7); cx.stroke(); cx.setLineDash([]); }
+  }
+  // urutan gambar menurut y supaya yang di depan menutupi yang di belakang
+  const all=[...stations.map(s=>({y:center(s).y,f:()=>drawStation(s)})),...custs.map(c=>({y:c.y,f:()=>drawCust(c)}))];
+  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+  for(const f of floats){ cx.globalAlpha=Math.min(1,f.t*1.5); cx.fillStyle=f.col; cx.font=`800 ${TS*.26}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.strokeStyle='#fbf6ea'; cx.lineWidth=3; cx.strokeText(f.txt,f.x,f.y-(1.4-f.t)*TS*.5); cx.fillText(f.txt,f.x,f.y-(1.4-f.t)*TS*.5); }
+  cx.globalAlpha=1;
+}
+
+// ---------------------------------------------------------------- input
+function ptr(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+cv.addEventListener('pointerdown',e=>{ if(!running||paused) return; const c=cellAt(...Object.values(ptr(e))); if(c) place(c); });
+cv.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; const p=ptr(e); hover=cellAt(p.x,p.y); });
+cv.addEventListener('pointerleave',()=>hover=null);
+window.addEventListener('keydown',e=>{
+  if(e.key==='p'||e.key==='P'||e.key==='Escape'){ togglePause(); return; }
+  if(!running) { if(e.key==='Enter'&&$('menu').classList.contains('on')) startGame(); return; }
+  if(e.key==='f'||e.key==='F'||e.key===' '){ $('spdB').click(); e.preventDefault(); return; }
+  const t=TOOLS.find(k=>k!=='jual'&&ST[k].key===e.key); if(t){ tool=t; buildTools(); }
+  if(e.key==='x'||e.key==='X'||e.key==='0'){ tool='jual'; buildTools(); }
+});
+
+// ---------------------------------------------------------------- putaran
+let last=performance.now(), hudAcc=0;
+function frame(now){
+  const raw=Math.min(.1,(now-last)/1000); last=now;
+  if(running&&!paused&&!over){ // sub-langkah supaya 3× tetap akurat
+    const steps=speed; for(let i=0;i<steps&&running;i++) update(raw);
+    hudAcc+=raw; if(hudAcc>.15){ hudAcc=0; hud(); }
+  }
+  if(running||over) render();
+  requestAnimationFrame(frame);
+}
+
+// layar judul: papan antrean berjalan sendiri
+let ledN=1; setInterval(()=>{ if(!$('menu').classList.contains('on')) return; ledN=ledN%999+1; $('ledN').textContent='A-'+String(ledN).padStart(3,'0'); $('ledL').textContent=1+((ledN*7)%5); },1400);
+
+$('bestV').textContent=store.get('lr_best')||0;
+syncSnd(); layoutFor(); applyLang(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
