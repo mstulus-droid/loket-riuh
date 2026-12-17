@@ -15,6 +15,7 @@ Gagasan permainan (trafik bertipe, dua nyawa, tombol 3×, tips saat kalah) teril
 - Denah: tegak (HP) 6×9 dengan pintu di bawah; mendatar 11×7 dengan pintu di kiri. Dipilih saat `reset()`, tidak berganti di tengah permainan.
 - Jalan nasabah lurus tanpa pencarian jalur (`shortcut: tidak menghindari meja, tingkatkan kalau denah diberi dinding`).
 - Putaran: dt dibatasi 0,1 detik; 3× dijalankan sebagai tiga sub-langkah `update(dt)` supaya kedatangan tetap akurat.
+- Lapisan umpan balik visual (kosmetik, tak memengaruhi simulasi): `parts` partikel letusan (koin, bintang tangkapan, uap kesal), `doorT` ayunan daun pintu, `dayFlash` sorotan emas pergantian hari. Nasabah/pegawai digambar `person()` dengan rambut/kerudung/mata arah jalan/kaki melangkah.
 
 ## Jebakan
 - `.overlay:not(.on) *{pointer-events:none !important}` wajib dipertahankan (pelajaran dari game Arcade lain).
