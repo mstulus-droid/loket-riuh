@@ -532,8 +532,8 @@ function place(c){
 }
 function removeStation(s){
   grid[s.cy][s.cx]=null; stations=stations.filter(x=>x!==s); kas+=Math.floor(s.inv/2);
-  for(const cu of s.queue){ cu.target=null; cu.state='wait'; cu.retry=0; cu.spot=null; cu.wx=cu.x; cu.wy=cu.y; }
-  if(s.occ) for(const cu of s.occ) if(cu){ unseat(cu); standSpot(cu); }
+  for(const cu of s.queue){ cu.target=null; cu.state='wait'; cu.retry=0; if(!cu.seat){ cu.spot=null; cu.wx=cu.x; cu.wy=cu.y; } }
+  if(s.occ) for(const cu of s.occ) if(cu){ unseat(cu); if(cu.state==='wait') standSpot(cu); }
   if(s.prey){ s.prey.state='leave'; s.prey.angryOut=false; }
   closePop(); hud();
 }
@@ -605,18 +605,33 @@ function route(c){
   const cands=stations.filter(s=>canServe(s,c.need));
   let best=null,bs=1e9;
   for(const s of cands){ if(s.queue.length>=CAP) continue; const p=center(s); const sc=s.queue.length+Math.hypot(p.x-c.x,p.y-c.y)/TS/5; if(sc<bs){bs=sc;best=s;} }
-  if(best){ unseat(c); best.queue.push(c); c.target=best; c.state='walk'; c.reason=null; return; }
+  if(best){ if(!c.seat) c.spot=null; best.queue.push(c); c.target=best; c.state='walk'; c.reason=null; return; }
   c.state='wait'; c.retry=.8; c.reason=cands.length?'full':'none';
-  if(c.spot!=='seat'){ const st=freeSeat(c); if(st){ st.s.occ[st.i]=c; c.seat=st; c.spot='seat'; const p=seatPos(st.s,st.i); c.wx=p.x; c.wy=p.y; } }
+  if(c.spot!=='seat'){ const st=freeSeat(c); if(st) takeSeat(c,st); }
   if(!c.spot) standSpot(c);
 }
-function standSpot(c){ c.spot='stand'; c.wx=door.x+(portrait?(Math.random()-.5)*TS*2:TS*(.9+Math.random()*.8)); c.wy=door.y+(portrait?-TS*(.9+Math.random()*.8):(Math.random()-.5)*TS*2); }
+function takeSeat(c,st){ st.s.occ[st.i]=c; c.seat=st; c.spot='seat'; const p=seatPos(st.s,st.i); c.wx=p.x; c.wy=p.y; }
+// Seperti di bank sungguhan: ambil nomor, duduk, lalu maju ke loket saat gilirannya dekat.
+// Dua orang terdepan berdiri di depan loket (yang dilayani dan yang berikutnya), sisanya duduk kalau ada kursi kosong.
+const STAND=2;
+function queueSeat(c){
+  if(c.target.queue.indexOf(c)<STAND){ if(c.seat) unseat(c); return false; }
+  if(!c.seat){ const st=freeSeat(c); if(st) takeSeat(c,st); }
+  return !!c.seat;
+}
+function standSpot(c){ // yang belum kebagian antrean menunggu di lantai kosong dekat pintu, tidak bergerombol di mulut pintu
+  c.spot='stand'; const free=[];
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(!grid[y][x]){ const p={x:OX+(x+.5)*TS,y:OY+(y+.5)*TS}, d=Math.hypot(p.x-door.x,p.y-door.y); if(d>TS*1.2) free.push({p,d}); }
+  if(!free.length){ c.wx=door.x+(portrait?0:TS); c.wy=door.y-(portrait?TS:0); return; }
+  free.sort((a,b)=>a.d-b.d); const p=free[(Math.random()*Math.min(8,free.length))|0].p;
+  c.wx=p.x+(Math.random()-.5)*TS*.7; c.wy=p.y+(Math.random()-.5)*TS*.7; }
 function seatPos(s,i){ const p=center(s); return {x:p.x+(i-1)*TS*.31,y:p.y+TS*.06}; }
 function freeSeat(c){ let best=null,bd=1e9; for(const s of stations){ if(s.type!=='kursi') continue; for(let i=0;i<3;i++){ if(s.occ[i]) continue; const p=seatPos(s,i), d=Math.hypot(p.x-c.x,p.y-c.y); if(d<bd){bd=d;best={s,i};} } } return best; }
 function unseat(c){ if(c.seat){ if(c.seat.s.occ[c.seat.i]===c) c.seat.s.occ[c.seat.i]=null; c.seat=null; } c.sitting=false; c.spot=null; }
 function slotPos(s,i){
   const p=center(s); let dx=door.x-p.x, dy=door.y-p.y; const L=Math.hypot(dx,dy)||1; dx/=L; dy/=L;
-  const d=(.72+i*.42)*TS; return {x:p.x+dx*d,y:p.y+dy*d};
+  const d=(.72+i*.42)*TS, m=TS*.3; // antrean tetap di dalam lantai, tidak menempel di dinding luar
+  return {x:Math.max(OX+m,Math.min(OX+COLS*TS-m,p.x+dx*d)),y:Math.max(OY+m,Math.min(OY+ROWS*TS-m,p.y+dy*d))};
 }
 function leave(c,angry){
   unseat(c);
@@ -688,7 +703,7 @@ function guardStep(s,dt){ // satpam: berjaga, mengejar penipu, menggiringnya ke 
   turn(g,ta,dt);
 }
 function separate(dt){ // nasabah yang berdiri/berjalan saling memberi ruang, tidak menumpuk
-  const R=TS*.36, ok=c=>(c.state==='wait'&&!c.seat)||c.state==='walk'||(c.state==='leave'&&Math.hypot(c.x-door.x,c.y-door.y)>TS*.7);
+  const R=TS*.36, ok=c=>!c.seat&&(c.state==='wait'||c.state==='walk')||(c.state==='leave'&&Math.hypot(c.x-door.x,c.y-door.y)>TS*.7);
   for(let i=0;i<custs.length;i++){ const a=custs[i]; if(!ok(a)) continue;
     for(let j=i+1;j<custs.length;j++){ const b=custs[j]; if(!ok(b)) continue;
       const dx=b.x-a.x, dy=b.y-a.y, d2=dx*dx+dy*dy; if(d2>=R*R||d2<.01) continue;
@@ -760,7 +775,9 @@ function update(dt){
     if(c.state==='walk'||c.state==='queue'||c.state==='wait'){ c.pat-=dt*(c.sitting?.45:1); if(c.pat<=0){ leave(c,true); continue; } }
     const sp=spd*(c.old?.62:1);
     if(c.state==='wait'){ c.retry-=dt; if(moveTo(c,c.wx,c.wy,sp*(c.seat?1:.6),dt)&&c.seat) c.sitting=true; if(c.retry<=0) route(c); }
-    else if(c.state==='walk'||c.state==='queue'){ const p=slotPos(c.target,c.target.queue.indexOf(c)); if(moveTo(c,p.x,p.y,sp,dt)) c.state='queue'; }
+    else if(c.state==='walk'||c.state==='queue'){
+      if(queueSeat(c)){ c.state='walk'; if(moveTo(c,c.wx,c.wy,sp,dt)) c.sitting=true; } // memegang nomor, duduk menunggu dipanggil
+      else { const p=slotPos(c.target,c.target.queue.indexOf(c)); if(moveTo(c,p.x,p.y,sp,dt)) c.state='queue'; } }
     else if(c.state==='leave'){
       if(moveTo(c,door.x,door.y,sp*(c.run?1.9:1.1),dt)||Math.hypot(c.x-door.x,c.y-door.y)<TS*.25) c.gone=true;
       if(c.angryOut){ c.puff-=dt; if(c.puff<=0){ c.puff=.22; parts.push({x:c.x,y:c.y-TS*.3,vx:(Math.random()-.5)*TS,vy:-TS*1.2,r:TS*.05,col:'#d7263d',t:.5,tt:.5}); } } }
