@@ -16,7 +16,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:var(--teal2);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;touch-action:none;position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
-#app{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+#app{position:absolute;inset:0;display:grid;grid-template-rows:auto auto 1fr auto}
 
 /* HUD */
 #hud{display:flex;align-items:center;gap:10px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));background:var(--teal);color:var(--cream);border-bottom:3px solid var(--brass);min-height:54px}
@@ -32,32 +32,41 @@ body{background:var(--teal2);color:var(--ink);font-family:'Plus Jakarta Sans',sy
 .hbtn:active{transform:translateY(2px);box-shadow:none}
 .hbtn.on{background:var(--mustard)}
 
+/* papan teks berjalan: semua kabar tampil di sini, tidak menutupi lantai */
+#ticker{position:relative;display:flex;align-items:center;gap:8px;height:34px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));background:#120a0b;border-bottom:2px solid #2a2a2a;color:#ffb030;font:400 15px 'DotGothic16',monospace;overflow:hidden}
+#tkIc{flex:none;font:16px system-ui;width:20px;text-align:center}
+#tkBox{flex:1;min-width:0;overflow:hidden;white-space:nowrap;height:100%;display:flex;align-items:center}
+#tkTx{display:inline-block;text-shadow:0 0 6px rgba(255,170,40,.55)}
+#tkTx.run{padding-left:100%;animation:tk var(--d,12s) linear infinite}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+#ticker.ev{background:#2a0b10;color:#ff4a5e}#ticker.ev #tkTx{text-shadow:0 0 6px rgba(255,60,80,.7)}
+#ticker.ok{color:#7be495}#ticker.ok #tkTx{text-shadow:0 0 6px rgba(80,230,140,.55)}
+#ticker.cl{color:#9fd3e6}#ticker.cl #tkTx{text-shadow:0 0 6px rgba(120,200,240,.5)}
+#ticker.warn #tkIc{animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+#tkBar{position:absolute;left:0;bottom:0;height:3px;background:#ff4a5e;width:0}
+#bFix{min-height:26px;padding:3px 10px;font-size:12px;flex:none;box-shadow:0 2px 0 #7a1d2a}
+
 /* papan */
 #wrap{position:relative;overflow:hidden;background:#e9dfc6}
 canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#banner{position:absolute;left:50%;top:10px;transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 12px 10px;min-width:min(340px,92vw);max-width:94vw;box-shadow:0 6px 0 rgba(0,0,0,.18);pointer-events:auto;z-index:3}
-#banner.on{transform:translate(-50%,0)}
-#banner h3{font:900 20px 'Big Shoulders Display';letter-spacing:.04em;color:var(--red);display:flex;align-items:center;gap:8px}
-#banner p{font-size:13px;font-weight:500;margin-top:2px}
-#banner .bt{height:5px;background:#e5dac0;border-radius:3px;margin-top:7px;overflow:hidden}
-#banner .bt i{display:block;height:100%;background:var(--red);width:100%}
-#banner button{margin-top:7px}
-#banner.on #bIc{display:inline-block;animation:wob .9s ease-in-out 3}
-@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:var(--cream);font-size:13px;font-weight:700;padding:8px 14px;border-radius:20px;white-space:nowrap;pointer-events:none;transition:opacity .4s;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-#hint.off{opacity:0}
-#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:all .35s;background:var(--teal);color:var(--cream);border:3px solid var(--brass);border-radius:14px;padding:12px 20px;text-align:center;pointer-events:none;z-index:2}
-#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#toast b{display:block;font:900 26px 'Big Shoulders Display';letter-spacing:.04em}
-#toast span{font-size:13px;font-weight:700;opacity:.9}
+#pop{position:absolute;z-index:4;display:none;flex-direction:column;gap:5px;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:7px;box-shadow:0 5px 0 rgba(0,0,0,.2);transform:translate(-50%,-100%);min-width:168px}
+#pop.on{display:flex}#pop.dn{transform:translate(-50%,0)}
+#pop b{font:900 17px 'Big Shoulders Display';letter-spacing:.05em;color:var(--teal);padding:0 2px}
+#pop small{font-size:11px;font-weight:700;color:#6b5f44;padding:0 2px}
+#pop button{font:800 12px 'Plus Jakarta Sans';border:0;border-radius:7px;padding:8px 10px;min-height:36px;cursor:pointer;background:#e2d6b8;color:var(--ink);text-align:left}
+#pop button.up{background:var(--teal);color:var(--cream)}
+#pop button.del{background:#f3d6d2;color:#8b1c1c}
+#pop button:disabled{opacity:.45;cursor:default}
 
 /* toolbar */
 #tools{display:flex;gap:6px;padding:7px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--teal2);overflow-x:auto;scrollbar-width:none}
 #tools::-webkit-scrollbar{display:none}
-.tool{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 5px;border-radius:10px;border:2px solid transparent;background:#16595e;color:var(--cream);cursor:pointer;font:inherit}
+.tool{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;border-radius:10px;border:2px solid transparent;background:#16595e;color:var(--cream);cursor:pointer;font:inherit}
 .tool .ic{width:26px;height:18px;border-radius:4px;border:2px solid rgba(0,0,0,.35)}
-.tool .nm{font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.tool .nm{font-size:11px;font-weight:800;letter-spacing:.01em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tool .pr{font-family:'Big Shoulders Display';font-weight:700;font-size:13px;color:var(--mustard)}
+.tool .nw{position:absolute;top:4px;right:5px;width:9px;height:9px;border-radius:50%;background:#ff4a5e;box-shadow:0 0 0 2px #16595e;animation:blink 1s steps(2) infinite}
 .tool.sel{border-color:var(--mustard);background:#1f6d73}
 .tool.poor{opacity:.45}
 
@@ -109,14 +118,39 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 .big{font:900 20px 'Big Shoulders Display';letter-spacing:.08em;padding:10px 22px;border-radius:10px;border:0;cursor:pointer;background:var(--teal);color:var(--cream);box-shadow:0 4px 0 var(--teal2)}
 .big.alt{background:#e2d6b8;color:var(--ink);box-shadow:0 4px 0 #b9ab86}
 .big:active{transform:translateY(3px);box-shadow:none}
+
+/* laporan harian + pilihan kebijakan */
+#dayOv .card{max-width:600px;max-height:calc(100% - 4px);overflow:auto;padding:14px 18px 16px}
+#dayOv h2{font-size:34px}
+.pl{margin:8px 0 4px;text-align:left;font-size:14px}
+.pl div{display:flex;justify-content:space-between;align-items:baseline;padding:4px 2px;border-bottom:1px dashed #d8cba8}
+.pl b{font:900 19px 'Big Shoulders Display'}
+.pl .net{border-bottom:0;border-top:2px solid var(--ink);margin-top:2px;font-weight:800}
+.pl .pos{color:#2e8b57}.pl .neg{color:var(--red)}
+.dmeta{font-size:12px;font-weight:700;color:#6b5f44}
+.dnew{background:#fff4d6;border-left:4px solid var(--mustard);text-align:left;font-size:13px;line-height:1.45;padding:7px 10px;border-radius:4px;margin:10px 0 2px}
+.pk{display:block;font:800 11px 'Plus Jakarta Sans';letter-spacing:.16em;color:#7a6b47;margin:12px 0 8px}
+#perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.perk{font:inherit;color:var(--ink);text-align:left;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:9px 10px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;gap:3px}
+.perk b{font:900 18px/1.05 'Big Shoulders Display';letter-spacing:.03em;color:var(--teal)}
+.perk span{font-size:12px;line-height:1.35}
+.perk i{font-style:normal;font-size:10px;font-weight:800;color:#a07a2c;letter-spacing:.1em}
+.perk.ext{width:100%;margin-top:10px;background:#eef6f3;border-style:dashed;flex-direction:row;justify-content:space-between;align-items:center;gap:10px}
+.perk:disabled{opacity:.45;cursor:default}
+.perk:hover{background:#fff8e6}.perk:active{transform:translateY(2px);box-shadow:none}
+
 @media (max-height:520px){
   .plaque h1{font-size:44px}.led b{font-size:36px}.tagline{display:none}#menu{gap:8px}
   #hud{min-height:44px;padding-top:4px;padding-bottom:4px}.hcell b{font-size:18px}
-  .tool{padding:3px 6px}.tool .ic{display:none}
+  #ticker{height:28px;font-size:13px}
+  .tool{padding:3px 4px}.tool .ic{display:none}
+  #dayOv h2{font-size:26px}.pl div{padding:2px}
 }
 @media (max-width:560px){
   .hcell.hide-s{display:none}
   #hud{gap:7px}.hbtn{padding:7px 9px}
+  .tool{padding-left:2px;padding-right:2px}.tool .nm{font-size:10px}
+  #tools{gap:4px}
 }
 </style>
 </head>
@@ -131,11 +165,10 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
     <button class="hbtn" id="spdB">1×</button>
     <button class="hbtn" id="pauseB">❚❚</button>
   </header>
+  <div id="ticker"><span id="tkIc">ⓘ</span><div id="tkBox"><span id="tkTx"></span></div><button class="hbtn" id="bFix" hidden></button><i id="tkBar"></i></div>
   <div id="wrap">
     <canvas id="cv"></canvas>
-    <div id="banner"><h3><span id="bIc"></span><span id="bT"></span></h3><p id="bD"></p><button class="hbtn" id="bFix" hidden></button><div class="bt"><i id="bBar"></i></div></div>
-    <div id="hint" class="off"></div>
-    <div id="toast"><b id="toastT"></b><span id="toastS"></span></div>
+    <div id="pop"><b id="popT"></b><small id="popS"></small><button class="up" id="popUp"></button><button id="popFill"></button><button class="del" id="popDel"></button></div>
   </div>
   <nav id="tools"></nav>
 </div>
@@ -147,6 +180,16 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
   <button class="ticket" id="playBtn"><div class="main"><small data-key="take">AMBIL NOMOR</small><strong data-key="play">BUKA KANTOR</strong></div><div class="stub"><span id="bestV">0</span><em data-key="bestL" style="font-style:normal">rekor dilayani</em></div></button>
 </div>
 <div id="pauseOv" class="overlay dim"><div class="card"><h2 data-key="paused">ISTIRAHAT</h2><p style="margin:10px 0 16px;font-size:14px" data-key="pausedS"></p><div class="row"><button class="big" id="resumeB" data-key="resume">LANJUT</button><button class="big alt" id="menuB" data-key="menu">MENU</button></div></div></div>
+<div id="dayOv" class="overlay dim"><div class="card">
+  <h2 id="dT"></h2>
+  <div class="pl" id="dPL"></div>
+  <div class="dmeta" id="dMeta"></div>
+  <div class="dmeta" id="dKas"></div>
+  <button class="perk ext" id="dExp" hidden></button>
+  <p class="dnew" id="dNew" hidden></p>
+  <small class="pk" data-key="pickPerk">PILIH SATU KEBIJAKAN UNTUK BESOK</small>
+  <div id="perks"></div>
+</div></div>
 <div id="overOv" class="overlay dim"><div class="card">
   <h2 id="overT"></h2><div class="nb" id="newBest" hidden data-key="newBest">★ REKOR BARU ★</div>
   <div class="stats"><div><small data-key="served">DILAYANI</small><b id="oS">0</b></div><div><small data-key="days">HARI</small><b id="oD">0</b></div><div><small data-key="caught">PENIPU DITANGKAP</small><b id="oC">0</b></div></div>
@@ -171,46 +214,112 @@ const I18N={
   take:'AMBIL NOMOR',play:'BUKA KANTOR',bestL:'rekor dilayani',kas:'KAS',rep:'REPUTASI',served:'DILAYANI',day:'HARI',days:'HARI',caught:'PENIPU DITANGKAP',
   paused:'ISTIRAHAT',pausedS:'Nasabah menunggu dengan sabar. Untuk sementara.',resume:'LANJUT',menu:'MENU',retry:'BUKA LAGI',newBest:'★ REKOR BARU ★',
   overRep:'KANTOR SEPI',overKas:'KAS JEBOL',
-  t_teller:'Teller',t_atm:'ATM',t_cs:'CS',t_analis:'Analis',t_satpam:'Satpam',t_jual:'Bongkar',
-  n_S:'S',n_T:'T',n_R:'R',n_K:'K',n_K2:'K',
-  w_S:'setor',w_T:'tarik tunai',w_R:'buka rekening',w_K:'kredit',w_K2:'kredit',
+  t_teller:'Teller',t_atm:'ATM',t_cs:'CS',t_kursi:'Kursi',t_analis:'Analis',t_satpam:'Satpam',t_prior:'Prioritas',tb_prior:'VIP',
+  n_S:'S',n_T:'T',n_R:'R',n_K:'K',n_K2:'K',n_A:'A',n_B:'B',n_C:'!',n_D:'★',
+  w_S:'setor',w_T:'tarik tunai',w_R:'buka rekening',w_K:'kredit',w_K2:'kredit',w_A:'angsuran',w_B:'bayar tagihan',w_C:'komplain',w_D:'deposito',
   hint0:'Ketuk lantai untuk memasang Teller. Nasabah masuk dari pintu.',
-  hint1:'Pasang CS untuk nasabah buka rekening (R).',
-  hint2:'Mulai hari 2 datang nasabah kredit (K) dan penipu. Siapkan Analis dan Satpam.',
-  empty:'KOSONG',refill:'Isi ulang',dayDone:'HARI {d} SELESAI',daySub:'Dilayani {s} · Gaji −{g}',
+  hint1:'Pasang CS untuk nasabah buka rekening (R). Kursi tunggu membuat nasabah lebih sabar.',
+  hintUp:'Kas sudah cukup. Ketuk loket yang ada untuk meningkatkannya: layanannya jadi lebih cepat.',
+  new2:'Nasabah kredit (K) mulai datang: ke CS dulu, lalu ke Analis. Penipu ikut menyusup, jadi pasang Satpam dekat pintu.',
+  new3:'Debitur mulai datang membayar angsuran (A) di Teller. Nasabah yang pulang kesal bisa kembali membawa komplain (!) ke CS.',
+  new4:'Nasabah prioritas (★) datang menaruh deposito. Mereka hanya mau dilayani di meja Prioritas (VIP).',
+  new5:'Nasabah bayar tagihan listrik, air, dan BPJS (B) mulai datang. Bisa di Teller atau ATM.',
+  new6:'Direksi bisa berkunjung mendadak. Selama kunjungan, nasabah yang pulang kesal dihitung dua kali.',
+  empty:'KOSONG',
+  tutup:'Pukul 15.00. Pintu ditutup, nasabah yang masih di dalam tetap dilayani.',
+  al_wage:'Awas, gaji sore ini {g}. Sisakan kas, jangan dipakai membangun dulu.',
+  al_atm:'ATM kosong. Ketuk ATM-nya untuk mengisi ulang.',
+  al_none:'{n} nasabah {w} menunggu, padahal belum ada {s}.',
+  al_full:'{n} nasabah menunggu karena antrean penuh. Tambah loket atau kursi tunggu.',
+  al_rep:'Reputasi tinggal sedikit. Jangan biarkan nasabah pulang kesal.',
+  tkFlav:['Selamat datang. Jam layanan 08.00–15.00.','Petugas bank tidak pernah meminta PIN atau kode OTP Anda.','Tabungan Tamasha: rajin menabung, ikut undian berhadiah.','Simpanan Anda dijamin LPS sesuai ketentuan.','Silakan ambil nomor antrean dan tunggu dipanggil.'],
   ev_gajian:'TANGGAL GAJIAN',evd_gajian:'Antrean tarik tunai membludak.',
   ev_promo:'PROMO TAMASHA',evd_promo:'Hadiah undian bikin nasabah ramai menyetor. Setoran bernilai 1,5×.',
   ev_lambat:'CORE BANKING LAMBAT',evd_lambat:'Semua loket melayani dua kali lebih lama.',fix_lambat:'Telepon TI · {c}',
   ev_penipu:'ROMBONGAN PENIPU',evd_penipu:'Banyak penipu menyamar jadi nasabah. Satpam siaga!',
-  fl_fraud:'PENIPU!',fl_caught:'TERTANGKAP',fl_angry:'pulang kesal',
-  tip_fraud:'Penipu lolos {n} kali. Satpam menangkap 85% penipu yang lewat radiusnya, jadi pasang dekat pintu.',
+  ev_padam:'LISTRIK PADAM',evd_padam:'ATM mati dan loket melambat.',fix_padam:'Nyalakan genset · {c}',
+  ev_direksi:'KUNJUNGAN DIREKSI',evd_direksi:'Nasabah yang pulang kesal dihitung dua kali. Kalau tak ada yang kesal, reputasi +10.',
+  direksiOk:'Direksi puas dengan layanan cabang. Reputasi +10.',
+  fl_fraud:'PENIPU!',fl_caught:'TERTANGKAP',fl_angry:'pulang kesal',fl_solved:'beres',fl_full:'lobi penuh',
+  pop_lv:'Tingkat {l} dari 3',pop_up:'Tingkatkan ke Lv{l} · {c}',pop_max:'Sudah tingkat tertinggi',pop_fill:'Isi ulang uang · {c}',pop_del:'Bongkar · +{c}',
+  pop_upd_teller:'Layanan lebih cepat',pop_upd_atm:'Lebih cepat, muat uang lebih banyak',pop_upd_cs:'Layanan lebih cepat',pop_upd_analis:'Lebih cepat, kredit macet lebih jarang',pop_upd_satpam:'Jangkauan dan peluang tangkap naik',pop_upd_prior:'Layanan lebih cepat',pop_upd_kursi:'',
+  dayRep:'LAPORAN HARI {d}',pl_inc:'Pendapatan',pl_wage:'Gaji pegawai',pl_loss:'Kerugian (penipu, kredit macet {n})',pl_net:'Laba hari ini',
+  dmeta:'Dilayani {s} · Pulang kesal {a} · Penipu ditangkap {c} · Kredit berjalan {l}',
+  tomorrow:'Mulai besok: ',kasNow:'Kas sekarang {k}',ext_t:'Sewa ruko sebelah',ext_row:'+1 baris lantai',ext_col:'+1 kolom lantai',pickPerk:'PILIH SATU KEBIJAKAN UNTUK BESOK',
+  pk_latih:'Pelatihan layanan',pd_latih:'Semua loket melayani 12% lebih cepat.',
+  pk_ac:'Ruang tunggu sejuk',pd_ac:'Kesabaran nasabah +15%.',
+  pk_tamasha:'Kampanye Tamasha',pd_tamasha:'Nilai setoran dan deposito naik 30%.',
+  pk_cctv:'CCTV & latihan satpam',pd_cctv:'Jangkauan satpam +25%, peluang tangkap naik.',
+  pk_asuransi:'Asuransi kas',pd_asuransi:'Kerugian karena penipu dipotong separuh.',
+  pk_cit:'Kontrak isi ulang ATM',pd_cit:'ATM yang kosong diisi otomatis, biayanya separuh.',
+  pk_komite:'Komite kredit',pd_komite:'Risiko kredit macet turun separuh.',
+  pk_efisien:'Efisiensi biaya',pd_efisien:'Gaji pegawai −12%.',
+  pk_kredit:'Promosi kredit',pd_kredit:'Nasabah kredit lebih banyak, provisi +20%.',
+  pk_modal:'Tambahan modal',pd_modal:'Kas langsung bertambah {c}.',
+  pk_citra:'Kampanye citra',pd_citra:'Reputasi langsung +20.',
+  tip_fraud:'Penipu lolos {n} kali. Satpam yang sedang menggiring penipu ke luar tidak berjaga, jadi pasang lebih dari satu dekat pintu.',
   tip_none:'{n} nasabah {w} pulang karena belum ada {s}.',
-  tip_queue:'{n} nasabah pulang karena antrean terlalu lama. Tambah loket, atau ATM untuk tarik tunai yang lebih cepat.',
+  tip_queue:'{n} nasabah pulang karena antrean terlalu lama. Tambah loket, kursi tunggu, atau tingkatkan loket yang ada.',
   tip_wage:'Gaji pegawai melebihi pemasukan. Jangan membangun lebih cepat daripada kedatangan nasabah.',
   tip_atm:'ATM kosong dibiarkan lama. Ketuk ATM yang bertanda KOSONG untuk mengisi ulang.',
+  tip_npl:'{n} kredit macet. Analis yang ditingkatkan menyaring debitur lebih teliti.',
+  tip_full:'{n} nasabah batal masuk karena lobi penuh sesak. Tingkatkan loket supaya antrean cepat terurai.',
   tip_gen:'Coba susun loket dekat pintu supaya nasabah tidak lama berjalan.'},
  en:{title:'COUNTER RUSH',branch:'BRANCH OFFICE',ledNo:'NOW SERVING',ledCounter:'COUNTER',
   tagline:'Doors open at eight and the customers pour in. Place tellers, ATMs, service desks, loan officers and guards. Serve everyone before their patience runs out, and never let a fraudster reach the counter.',
   take:'TAKE A NUMBER',play:'OPEN BRANCH',bestL:'best served',kas:'CASH',rep:'REPUTATION',served:'SERVED',day:'DAY',days:'DAYS',caught:'FRAUD CAUGHT',
   paused:'BREAK',pausedS:'Customers are waiting patiently. For now.',resume:'RESUME',menu:'MENU',retry:'OPEN AGAIN',newBest:'★ NEW BEST ★',
   overRep:'BRANCH DESERTED',overKas:'OUT OF CASH',
-  t_teller:'Teller',t_atm:'ATM',t_cs:'Desk',t_analis:'Loans',t_satpam:'Guard',t_jual:'Remove',
-  n_S:'D',n_T:'W',n_R:'A',n_K:'L',n_K2:'L',
-  w_S:'deposit',w_T:'withdrawal',w_R:'new account',w_K:'loan',w_K2:'loan',
+  t_teller:'Teller',t_atm:'ATM',t_cs:'Desk',t_kursi:'Seats',t_analis:'Loans',t_satpam:'Guard',t_prior:'Priority',tb_prior:'VIP',
+  n_S:'D',n_T:'W',n_R:'A',n_K:'L',n_K2:'L',n_A:'I',n_B:'B',n_C:'!',n_D:'★',
+  w_S:'deposit',w_T:'withdrawal',w_R:'new account',w_K:'loan',w_K2:'loan',w_A:'installment',w_B:'bill payment',w_C:'complaint',w_D:'term deposit',
   hint0:'Tap the floor to place a Teller. Customers enter through the door.',
-  hint1:'Place a service Desk for new accounts (A).',
-  hint2:'From day 2, loan customers (L) and fraudsters arrive. Get a Loan officer and a Guard.',
-  empty:'EMPTY',refill:'Refill',dayDone:'DAY {d} DONE',daySub:'Served {s} · Wages −{g}',
+  hint1:'Place a service Desk for new accounts (A). Waiting seats make customers more patient.',
+  hintUp:'You have cash to spare. Tap a counter to upgrade it and serve faster.',
+  new2:'Loan customers (L) start coming: Desk first, then Loans. Fraudsters sneak in too, so put a Guard near the door.',
+  new3:'Borrowers come back to pay installments (I) at the Teller. Customers who left angry may return with a complaint (!) for the Desk.',
+  new4:'Priority customers (★) arrive with term deposits. They only accept the Priority desk (VIP).',
+  new5:'Bill payers (B) start coming for power, water and health insurance. Teller or ATM.',
+  new6:'The board may drop by unannounced. During the visit, every angry customer counts twice.',
+  empty:'EMPTY',
+  tutup:'15:00. Doors closed. Customers still inside will be served.',
+  al_wage:'Heads up: wages due this afternoon are {g}. Keep cash in hand before building more.',
+  al_atm:'An ATM is empty. Tap it to refill.',
+  al_none:'{n} {w} customers waiting, but there is no {s} yet.',
+  al_full:'{n} customers waiting because queues are full. Add counters or seats.',
+  al_rep:'Reputation is running low. Don\'t let customers leave angry.',
+  tkFlav:['Welcome. Opening hours 08:00–15:00.','Bank staff will never ask for your PIN or OTP.','Savings prize draw: save regularly, win prizes.','Deposits insured as regulated.','Please take a number and wait to be called.'],
   ev_gajian:'PAYDAY',evd_gajian:'A flood of cash withdrawals.',
   ev_promo:'SAVINGS PROMO',evd_promo:'A prize draw brings in depositors. Deposits pay 1.5×.',
   ev_lambat:'CORE SYSTEM LAG',evd_lambat:'Every counter takes twice as long.',fix_lambat:'Call IT · {c}',
   ev_penipu:'FRAUD RING',evd_penipu:'Fraudsters disguised as customers. Guards on alert!',
-  fl_fraud:'FRAUD!',fl_caught:'CAUGHT',fl_angry:'left angry',
-  tip_fraud:'Fraudsters got through {n} times. A Guard catches 85% of fraudsters passing through their radius, so put one near the door.',
+  ev_padam:'POWER CUT',evd_padam:'ATMs are down and counters slow.',fix_padam:'Start generator · {c}',
+  ev_direksi:'BOARD VISIT',evd_direksi:'Angry customers count twice. Get through with none: reputation +10.',
+  direksiOk:'The board liked what they saw. Reputation +10.',
+  fl_fraud:'FRAUD!',fl_caught:'CAUGHT',fl_angry:'left angry',fl_solved:'resolved',fl_full:'lobby full',
+  pop_lv:'Level {l} of 3',pop_up:'Upgrade to Lv{l} · {c}',pop_max:'Fully upgraded',pop_fill:'Refill cash · {c}',pop_del:'Remove · +{c}',
+  pop_upd_teller:'Faster service',pop_upd_atm:'Faster, holds more cash',pop_upd_cs:'Faster service',pop_upd_analis:'Faster, fewer bad loans',pop_upd_satpam:'Wider reach, better catch odds',pop_upd_prior:'Faster service',pop_upd_kursi:'',
+  dayRep:'DAY {d} REPORT',pl_inc:'Income',pl_wage:'Wages',pl_loss:'Losses (fraud, bad loans {n})',pl_net:'Today\'s profit',
+  dmeta:'Served {s} · Left angry {a} · Fraud caught {c} · Active loans {l}',
+  tomorrow:'From tomorrow: ',kasNow:'Cash on hand {k}',ext_t:'Lease the unit next door',ext_row:'+1 floor row',ext_col:'+1 floor column',pickPerk:'PICK ONE POLICY FOR TOMORROW',
+  pk_latih:'Service training',pd_latih:'All counters serve 12% faster.',
+  pk_ac:'Cool lobby',pd_ac:'Customer patience +15%.',
+  pk_tamasha:'Savings campaign',pd_tamasha:'Deposits and term deposits are worth 30% more.',
+  pk_cctv:'CCTV & guard drills',pd_cctv:'Guard reach +25% and better catch odds.',
+  pk_asuransi:'Cash insurance',pd_asuransi:'Fraud losses halved.',
+  pk_cit:'ATM cash contract',pd_cit:'Empty ATMs refill themselves at half price.',
+  pk_komite:'Credit committee',pd_komite:'Bad loan risk halved.',
+  pk_efisien:'Cost cutting',pd_efisien:'Staff wages −12%.',
+  pk_kredit:'Loan promo',pd_kredit:'More loan customers, fees +20%.',
+  pk_modal:'Capital injection',pd_modal:'Cash +{c} right now.',
+  pk_citra:'PR campaign',pd_citra:'Reputation +20 right now.',
+  tip_fraud:'Fraudsters got through {n} times. A guard escorting someone out is off duty, so place more than one near the door.',
   tip_none:'{n} {w} customers left because there was no {s}.',
-  tip_queue:'{n} customers left after waiting too long. Add counters, or ATMs for faster withdrawals.',
+  tip_queue:'{n} customers left after waiting too long. Add counters or seats, or upgrade the ones you have.',
   tip_wage:'Wages outran income. Don\'t build faster than customers arrive.',
   tip_atm:'ATMs sat empty too long. Tap an ATM marked EMPTY to refill it.',
+  tip_npl:'{n} loans went bad. Upgraded loan officers screen borrowers more carefully.',
+  tip_full:'{n} customers turned away at a packed lobby. Upgrade counters so queues clear faster.',
   tip_gen:'Place counters close to the door so customers walk less.'}
 };
 let LANG=store.get('rhadzor-lang')||'id';
@@ -219,7 +328,7 @@ function applyLang(){
   document.querySelectorAll('[data-key]').forEach(el=>{ const k=el.getAttribute('data-key'); if(I18N[LANG][k]!==undefined) el.innerHTML=I18N[LANG][k]; });
   $('langId').classList.toggle('on',LANG==='id'); $('langEn').classList.toggle('on',LANG==='en');
   document.documentElement.lang=LANG; document.title=T('title')+' · Rhadzor Arcade';
-  buildTools(); hud();
+  buildTools(); hud(); tkMsg=null;
 }
 $('langId').onclick=()=>{LANG='id';store.set('rhadzor-lang','id');applyLang();};
 $('langEn').onclick=()=>{LANG='en';store.set('rhadzor-lang','en');applyLang();};
@@ -234,39 +343,59 @@ function tone(f,d,type='sine',vol=.08,slide=0){
 }
 const SFX={ting:()=>{tone(1568,.25,'sine',.05);setTimeout(()=>tone(2093,.3,'sine',.035),70);},
   build:()=>tone(330,.12,'square',.04,120), fraud:()=>{tone(140,.35,'sawtooth',.07,-60);},
-  caught:()=>{tone(660,.1,'triangle',.06);setTimeout(()=>tone(990,.14,'triangle',.06),90);},
+  caught:()=>{tone(2300,.1,'sine',.05,250);setTimeout(()=>tone(2300,.28,'sine',.05,180),120);}, // peluit satpam
+  up:()=>{tone(523,.1,'triangle',.05);setTimeout(()=>tone(784,.1,'triangle',.05),80);setTimeout(()=>tone(1047,.2,'triangle',.05),160);},
   angry:()=>tone(220,.18,'triangle',.04,-80), event:()=>{tone(880,.12,'square',.04);setTimeout(()=>tone(880,.12,'square',.04),180);},
   day:()=>{tone(523,.15);setTimeout(()=>tone(659,.15),120);setTimeout(()=>tone(784,.25),240);}};
 function syncSnd(){ $('sndB').classList.toggle('on',!muted); }
 $('sndB').onclick=()=>{muted=!muted;store.set('lr_muted',muted?'1':'0');syncSnd();};
 
 // ---------------------------------------------------------------- aturan main
-// Uang dalam ribuan rupiah. Waktu dalam detik permainan.
+// Uang dalam ribuan rupiah. Waktu dalam detik permainan. day = hari loket bisa dipasang.
 const ST={
-  teller:{cost:300,wage:40,serve:['S','T'],time:{S:3.2,T:2.8},col:'#0f5257',key:'1'},
-  atm:   {cost:200,wage:10,serve:['T'],time:{T:1.5},col:'#3a6ea5',stock:14,key:'2'},
-  cs:    {cost:280,wage:40,serve:['R','K'],time:{R:4.6,K:3.4},col:'#b5651d',key:'3'},
-  analis:{cost:450,wage:60,serve:['K2'],time:{K2:6},col:'#6b3fa0',key:'4'},
-  satpam:{cost:220,wage:30,serve:[],col:'#2d3436',radius:2.3,key:'5'},
+  teller:{cost:300,wage:40,serve:['S','T','A','B'],time:{S:3.2,T:2.8,A:3,B:2.4},col:'#0f5257',day:1},
+  atm:   {cost:200,wage:10,serve:['T','B'],time:{T:1.5,B:1.9},col:'#3a6ea5',stock:14,day:1},
+  cs:    {cost:280,wage:40,serve:['R','K','C'],time:{R:4.6,K:3.4,C:5.5},col:'#b5651d',day:1},
+  kursi: {cost:90,wage:0,serve:[],col:'#8a6a45',day:1},
+  analis:{cost:450,wage:60,serve:['K2'],time:{K2:6},col:'#6b3fa0',day:2},
+  satpam:{cost:220,wage:30,serve:[],col:'#2d3436',radius:2.3,day:2},
+  prior: {cost:650,wage:80,serve:['D'],time:{D:5.5},col:'#a07a2c',day:4},
 };
-const NEEDCOL={S:'#2e8b57',T:'#3a6ea5',R:'#d18f1b',K:'#6b3fa0',K2:'#6b3fa0'};
-const INCOME={S:14,T:9,R:24,K:0,K2:90};
-const WHO={S:'teller',T:'teller',R:'cs',K:'cs',K2:'analis'};
-const DAY=75, CAP=5, PATIENCE=28, REFILL=60, FIXCOST=120, CATCH=.85, START_KAS=1200, KAS_MIN=-300;
+const TOOLS=Object.keys(ST);
+// per tingkat (indeks = Lv): lama layanan, gaji, biaya naik ke tingkat itu (× harga pasang)
+const LV_TIME=[1,1,.74,.56], LV_WAGE=[1,1,1.3,1.6], LV_COST=[0,0,1,2], LV_STOCK=[1,1,1.5,2], LV_RAD=[0,0,.5,1], LV_CATCH=[0,0,.05,.1];
+const NPL=[0,.05,.03,.015]; // peluang macet per kredit per hari, menurut tingkat Analis yang menyetujui
+const NEEDCOL={S:'#2e8b57',T:'#3a6ea5',R:'#d18f1b',K:'#6b3fa0',K2:'#6b3fa0',A:'#0f7c6b',B:'#5d6d7e',C:'#d7263d',D:'#a07a2c'};
+const INCOME={S:14,T:9,R:24,K:0,K2:90,A:22,B:5,C:0,D:110};
+const WHO={S:'teller',T:'teller',R:'cs',K:'cs',K2:'analis',A:'teller',B:'teller',C:'cs',D:'prior'};
+const NEED_DAY={S:1,T:1,R:1,K:2,K2:2,A:3,C:3,D:4,B:5};
+const MAXIN=90, READY=4, DAY=75, CAP=5, PATIENCE=28, REFILL=60, CATCH=.85, START_KAS=1200, KAS_MIN=-300, CLOSE_MAX=14, NPL_LOSS=80;
 const EVENTS={
-  gajian:{dur:22,ic:'💸',spawn:2,mix:{T:70,S:20,R:10}},
-  promo:{dur:22,ic:'🎟️',spawn:1.8,mix:{S:75,T:15,R:10},setor:1.5},
-  lambat:{dur:20,ic:'🐢',slow:2,fix:true},
-  penipu:{dur:18,ic:'🕵️',fraud:.35},
+  gajian:{dur:22,ic:'💸',spawn:2,mix:{T:62,S:18,R:8,B:12},day:2},
+  promo:{dur:22,ic:'🎟️',spawn:1.8,mix:{S:72,T:14,R:14},setor:1.5,day:2},
+  lambat:{dur:20,ic:'🐢',slow:2,fix:120,day:2},
+  penipu:{dur:18,ic:'🕵️',fraud:.35,day:3},
+  padam:{dur:16,ic:'⚡',slow:1.4,atmOff:true,fix:150,day:4},
+  direksi:{dur:24,ic:'👔',watch:true,day:6},
 };
+// kebijakan harian: dipilih satu dari tiga tiap sore
+const PERK={
+  latih:{max:3,go:()=>mod.speed*=.88}, ac:{max:2,go:()=>mod.pat*=1.15}, tamasha:{max:2,go:()=>mod.fund*=1.3},
+  cctv:{max:2,day:2,go:()=>{mod.radius*=1.25;mod.catchAdd+=.05;}}, asuransi:{max:1,day:2,go:()=>mod.fraudLoss*=.5},
+  cit:{max:1,go:()=>mod.cit=true}, komite:{max:2,day:3,go:()=>mod.npl*=.5}, efisien:{max:2,go:()=>mod.wage*=.88},
+  kredit:{max:2,day:2,go:()=>{mod.kmix*=1.3;mod.loanInc*=1.2;}},
+  modal:{max:99,go:()=>{kas+=modalAmt();}}, citra:{max:99,go:()=>{rep=Math.min(100,rep+20);}},
+};
+const modalAmt=()=>400+day*80;
+const EXT_COST=[2500,6000,12000,24000,48000,96000]; // sewa ruko sebelah: tambah satu baris (tegak) atau kolom (mendatar)
 
 // keadaan (let tingkat atas supaya terbaca dari page.evaluate saat uji)
 let COLS=11,ROWS=7,TS=48,OX=0,OY=0,door={x:0,y:0},portrait=false;
-let stations=[],custs=[],floats=[],grid=[],parts=[];
+let stations=[],custs=[],floats=[],grid=[],parts=[],flies=[],loans=[],complaints=[];
 let kas=START_KAS,rep=70,day=1,dayT=0,tAll=0,spawnAcc=0,served=0,speed=1;
-let running=false,paused=false,over=false,tool='teller',hover=null,built=false,ev=null,nextEv=0;
-let doorT=0,dayFlash=0; // kosmetik: ayunan pintu & sorotan pergantian hari
-let stat={};
+let running=false,paused=false,over=false,between=false,closing=false,closeT=0,tool='teller',hover=null,built=false,ev=null,nextEv=0;
+let doorO=0,dayFlash=0,popSt=null,lastFull=-9,ext=0; // kosmetik: bukaan pintu geser, sorotan pergantian hari
+let stat={},dstat={},mod={},perkLv={},seenTools={},hinted={},offer=[];
 
 // ---------------------------------------------------------------- kanvas & tata letak
 const cv=$('cv'),cx=cv.getContext('2d'),wrap=$('wrap');
@@ -282,7 +411,7 @@ function fit(){
 }
 function layoutFor(){
   portrait = wrap.clientHeight > wrap.clientWidth*1.05;
-  if(portrait){COLS=6;ROWS=9;} else {COLS=11;ROWS=7;}
+  if(portrait){COLS=6;ROWS=9+ext;} else {COLS=11+ext;ROWS=7;}
   fit();
 }
 window.addEventListener('resize',()=>{ fit(); });
@@ -308,190 +437,398 @@ function makeFloor(){
 }
 
 // ---------------------------------------------------------------- toolbar
-const TOOLS=['teller','atm','cs','analis','satpam','jual'];
+const toolOpen=k=>ST[k].day<=day;
+const costOf=k=>Math.round(ST[k].cost*Math.pow(1.08,stations.filter(s=>s.type===k).length)); // makin banyak, makin mahal merekrut
 function buildTools(){
   const n=$('tools'); n.innerHTML='';
   for(const k of TOOLS){
+    if(!toolOpen(k)) continue;
     const b=document.createElement('button'); b.className='tool'+(tool===k?' sel':''); b.dataset.t=k;
-    const col=k==='jual'?'#c0392b':ST[k].col;
-    b.innerHTML=`<span class="ic" style="background:${col}"></span><span class="nm">${T('t_'+k)}</span><span class="pr">${k==='jual'?'½':rp(ST[k].cost)}</span>`;
-    b.onclick=()=>{tool=k;buildTools();};
+    b.innerHTML=`<span class="ic" style="background:${ST[k].col}"></span><span class="nm">${T(I18N[LANG]['tb_'+k]?'tb_'+k:'t_'+k)}</span><span class="pr">${rp(costOf(k))}</span>`+(seenTools[k]?'':'<span class="nw"></span>');
+    b.onclick=()=>{tool=k;seenTools[k]=1;closePop();buildTools();};
     n.appendChild(b);
   }
   syncPoor();
 }
-function syncPoor(){ document.querySelectorAll('.tool').forEach(b=>{ const k=b.dataset.t; b.classList.toggle('poor',k!=='jual'&&kas<ST[k].cost); }); }
+function syncPoor(){ document.querySelectorAll('.tool').forEach(b=>{ const k=b.dataset.t, c=costOf(k); b.classList.toggle('poor',kas<c); const pr=b.querySelector('.pr'); if(pr) pr.textContent=rp(c); }); }
 function rp(n){ n=Math.round(n); const a=Math.abs(n), s=n<0?'−':''; if(a>=1000) return s+(a/1000).toFixed(a>=10000?0:1).replace('.',LANG==='id'?',':'.')+(LANG==='id'?' jt':'M'); return s+a+(LANG==='id'?' rb':'K'); }
 
 // ---------------------------------------------------------------- alur
+const newDstat=()=>({inc:0,wage:0,fraud:0,npl:0,served:0,angry:0,caught:0});
 function reset(){
-  layoutFor(); stations=[];custs=[];floats=[];parts=[];doorT=0;dayFlash=0; grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
-  kas=START_KAS;rep=70;day=1;dayT=0;tAll=0;spawnAcc=0;served=0;speed=1;over=false;paused=false;built=false;ev=null;nextEv=0;tool='teller';
-  stat={caught:0,fraud:0,leftNone:{},leftQueue:0,wageNeg:false,atmEmpty:0,payroll:0};
-  $('banner').classList.remove('on'); $('spdB').textContent='1×'; $('spdB').classList.remove('on');
-  buildTools(); hud(); setHint('hint0');
+  ext=0; layoutFor(); stations=[];custs=[];floats=[];parts=[];flies=[];loans=[];complaints=[];doorO=0;dayFlash=0; grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+  kas=START_KAS;rep=70;day=1;dayT=0;tAll=0;spawnAcc=0;served=0;speed=1;over=false;paused=false;between=false;closing=false;closeT=0;built=false;ev=null;nextEv=0;tool='teller';
+  stat={caught:0,fraud:0,leftNone:{},leftQueue:0,wageNeg:false,atmEmpty:0,nplTot:0,turned:0}; dstat=newDstat();
+  mod={speed:1,pat:1,fund:1,radius:1,catchAdd:0,fraudLoss:1,cit:false,npl:1,wage:1,kmix:1,loanInc:1};
+  perkLv={}; hinted={}; seenTools={}; for(const k of TOOLS) if(ST[k].day<=1) seenTools[k]=1;
+  closePop(); $('spdB').textContent='1×'; $('spdB').classList.remove('on');
+  buildTools(); hud(); tkMsg=null; okT=0; setHint('hint0');
 }
-function startGame(){ reset(); running=true; ['menu','overOv','pauseOv'].forEach(i=>$(i).classList.remove('on')); $('backL').style.display='none'; document.querySelector('.corner').style.display='none'; }
-function toMenu(){ running=false; ['overOv','pauseOv'].forEach(i=>$(i).classList.remove('on')); $('menu').classList.add('on'); $('backL').style.display=''; document.querySelector('.corner').style.display=''; $('bestV').textContent=store.get('lr_best')||0; }
-function togglePause(){ if(!running||over) return; paused=!paused; $('pauseOv').classList.toggle('on',paused); }
+function startGame(){ reset(); running=true; ['menu','overOv','pauseOv','dayOv'].forEach(i=>$(i).classList.remove('on')); $('backL').style.display='none'; document.querySelector('.corner').style.display='none'; }
+function toMenu(){ running=false; closePop(); ['overOv','pauseOv','dayOv'].forEach(i=>$(i).classList.remove('on')); $('menu').classList.add('on'); $('backL').style.display=''; document.querySelector('.corner').style.display=''; $('bestV').textContent=store.get('lr_best')||0; }
+function togglePause(){ if(!running||over||between) return; paused=!paused; $('pauseOv').classList.toggle('on',paused); }
 $('playBtn').onclick=startGame; $('retryB').onclick=startGame; $('menuB').onclick=toMenu; $('menuB2').onclick=toMenu;
 $('resumeB').onclick=togglePause; $('pauseB').onclick=togglePause;
 $('spdB').onclick=()=>{ speed=speed===1?3:1; $('spdB').textContent=speed+'×'; $('spdB').classList.toggle('on',speed===3); };
 
-let hintTimer=0;
-function setHint(k){ const h=$('hint'); if(!k){h.classList.add('off');return;} h.textContent=T(k); h.classList.remove('off'); hintTimer=9; }
+// ---------------------------------------------------------------- papan teks berjalan
+let tkMsg=null,hintK=null,hintT=0,okMsg='',okT=0,flavI=0,flavT=0;
+function setHint(k){ hintK=k; hintT=k?10:0; }
+function setTicker(txt,cls,ic){
+  const key=cls+'|'+txt; if(key===tkMsg) return; tkMsg=key;
+  const tk=$('ticker'),tx=$('tkTx'),box=$('tkBox');
+  tk.className=cls; $('tkIc').textContent=ic; tx.classList.remove('run'); tx.textContent=txt;
+  if(tx.scrollWidth>box.clientWidth-4){ void tx.offsetWidth; tx.style.setProperty('--d',((tx.scrollWidth+box.clientWidth)/75).toFixed(1)+'s'); tx.classList.add('run'); }
+}
+function alertMsg(){
+  const none={}; let full=0;
+  for(const c of custs) if(c.state==='wait'){ if(c.reason==='none') none[c.need]=(none[c.need]||0)+1; else full++; }
+  let bk=null; for(const k in none) if(!bk||none[k]>none[bk]) bk=k;
+  if(bk) return T('al_none',{n:none[bk],w:T('w_'+bk),s:T('t_'+WHO[bk])});
+  if(dayT>DAY*.5&&kas-wageDue()<KAS_MIN+150) return T('al_wage',{g:rp(wageDue())});
+  if(stations.some(s=>s.type==='atm'&&s.stock<=0)) return T('al_atm');
+  if(full>=3) return T('al_full',{n:full});
+  if(rep<25) return T('al_rep');
+  return null;
+}
+function updTicker(dt){
+  hintT=Math.max(0,hintT-dt); okT=Math.max(0,okT-dt); flavT-=dt;
+  if(ev){ const d=EVENTS[ev.id]; setTicker(T('ev_'+ev.id)+' — '+T('evd_'+ev.id),'ev',d.ic); $('tkBar').style.width=(Math.max(0,ev.t)/ev.dur*100)+'%';
+    const f=$('bFix'); f.hidden=!d.fix; if(d.fix){ f.textContent=T('fix_'+ev.id,{c:rp(d.fix)}); f.disabled=kas<d.fix; } return; }
+  $('tkBar').style.width='0'; $('bFix').hidden=true;
+  if(closing) return setTicker(T('tutup'),'cl','🔒');
+  if(okT>0) return setTicker(okMsg,'ok','✔');
+  if(hintT>0) return setTicker(T(hintK),'','💡');
+  const a=running?alertMsg():null; if(a) return setTicker(a,'warn','⚠');
+  const fl=I18N[LANG].tkFlav; if(flavT<=0){ flavT=16; flavI=(flavI+1)%fl.length; }
+  setTicker(fl[flavI],'','ⓘ');
+}
+function okNote(t){ okMsg=t; okT=5; }
 
 // ---------------------------------------------------------------- bangun
 function cellAt(px,py){ const x=Math.floor((px-OX)/TS), y=Math.floor((py-OY)/TS); return (x>=0&&y>=0&&x<COLS&&y<ROWS)?{x,y}:null; }
 function center(s){ return {x:OX+(s.cx+.5)*TS, y:OY+(s.cy+.5)*TS}; }
+const atmMax=s=>Math.round(ST.atm.stock*LV_STOCK[s.lv]);
+const upCost=s=>Math.round(ST[s.type].cost*LV_COST[s.lv+1]);
+const canUp=s=>s.type!=='kursi'&&s.lv<3;
 function place(c){
   const at=grid[c.y][c.x];
-  if(tool==='jual'){ if(at) removeStation(at); return; }
-  if(at){ if(at.type==='atm'&&at.stock<=0) refill(at); return; }
-  const d=ST[tool]; if(kas<d.cost) { SFX.angry(); return; }
-  const s={type:tool,cx:c.x,cy:c.y,queue:[],t:0,dur:0,stock:d.stock||0,pop:0,seed:Math.random(),
+  if(at){ if(at.type==='atm'&&at.stock<=0&&kas>=REFILL) refill(at); else openPop(at); return; }
+  if(!toolOpen(tool)) return;
+  const d=ST[tool], cost=costOf(tool); if(kas<cost) { SFX.angry(); return; }
+  const s={type:tool,cx:c.x,cy:c.y,queue:[],t:0,dur:0,stock:d.stock||0,pop:1,seed:Math.random(),lv:1,inv:cost,fa:Math.PI/2,alarm:0,ready:tool==='kursi'?0:READY,
     skin:SKIN[(Math.random()*SKIN.length)|0],hair:1+((Math.random()*3)|0),hairCol:'#1c1b19'};
-  grid[c.y][c.x]=s; stations.push(s); kas-=d.cost; SFX.build(); s.pop=1;
-  if(!built){ built=true; setHint(day===1?'hint1':null); }
+  if(tool==='kursi') s.occ=[null,null,null];
+  if(tool==='satpam'){ s.g={x:door.x,y:door.y,v:0,fa:Math.PI/2,ph:0,amp:0,dirx:0,diry:1}; s.gs='post'; s.prey=null; }
+  grid[c.y][c.x]=s; stations.push(s); kas-=cost; SFX.build();
+  if(!built){ built=true; if(day===1) setHint('hint1'); }
   for(const cu of custs) if(cu.state==='wait') cu.retry=0; // yang menunggu langsung mencoba lagi
   hud();
 }
 function removeStation(s){
-  grid[s.cy][s.cx]=null; stations=stations.filter(x=>x!==s); kas+=Math.floor(ST[s.type].cost/2);
-  for(const cu of s.queue){ cu.target=null; cu.state='wait'; cu.retry=0; }
-  hud();
+  grid[s.cy][s.cx]=null; stations=stations.filter(x=>x!==s); kas+=Math.floor(s.inv/2);
+  for(const cu of s.queue){ cu.target=null; cu.state='wait'; cu.retry=0; cu.spot=null; cu.wx=cu.x; cu.wy=cu.y; }
+  if(s.occ) for(const cu of s.occ) if(cu){ unseat(cu); standSpot(cu); }
+  if(s.prey){ s.prey.state='leave'; s.prey.angryOut=false; }
+  closePop(); hud();
 }
-function refill(s){ if(kas<REFILL) return; kas-=REFILL; s.stock=ST.atm.stock; addFloat(center(s),'−'+rp(REFILL),'#3a6ea5'); SFX.build(); hud(); }
+function refill(s){ if(kas<REFILL) return; kas-=REFILL; s.stock=atmMax(s); addFloat(center(s),'−'+rp(REFILL),'#3a6ea5'); SFX.build(); hud(); }
+function upgrade(s){ if(!canUp(s)) return; const c=upCost(s); if(kas<c) return; kas-=c; s.inv+=c; s.lv++; s.pop=1;
+  if(s.type==='atm') s.stock+=atmMax(s)-Math.round(ST.atm.stock*LV_STOCK[s.lv-1]);
+  addFloat(center(s),'Lv'+s.lv,'#a07a2c'); SFX.up(); hud(); }
+
+// menu kecil di atas loket: tingkatkan, isi ulang, bongkar
+function openPop(s){ popSt=s; $('pop').classList.add('on'); refreshPop(); }
+function closePop(){ popSt=null; $('pop').classList.remove('on'); }
+function refreshPop(){
+  const s=popSt; if(!s) return;
+  $('popT').textContent=T('t_'+s.type).toUpperCase()+(s.type==='kursi'?'':' · Lv'+s.lv);
+  $('popS').textContent=canUp(s)?T('pop_upd_'+s.type):(s.type==='kursi'?'':T('pop_lv',{l:s.lv}));
+  const u=$('popUp'); u.hidden=s.type==='kursi';
+  if(canUp(s)){ u.textContent=T('pop_up',{l:s.lv+1,c:rp(upCost(s))}); u.disabled=kas<upCost(s); } else { u.textContent=T('pop_max'); u.disabled=true; }
+  const f=$('popFill'); f.hidden=s.type!=='atm'||s.stock>=atmMax(s); f.textContent=T('pop_fill',{c:rp(REFILL)}); f.disabled=kas<REFILL;
+  $('popDel').textContent=T('pop_del',{c:rp(Math.floor(s.inv/2))});
+}
+$('popUp').onclick=()=>{ if(popSt){ upgrade(popSt); refreshPop(); } };
+$('popFill').onclick=()=>{ if(popSt){ refill(popSt); refreshPop(); } };
+$('popDel').onclick=()=>{ if(popSt) removeStation(popSt); };
+function placePop(){
+  const s=popSt, el=$('pop'); if(!s) return; const p=center(s), dn=p.y-TS*.55<el.offsetHeight+6;
+  el.classList.toggle('dn',dn); el.style.left=Math.max(el.offsetWidth/2+4,Math.min(W-el.offsetWidth/2-4,p.x))+'px'; el.style.top=(dn?p.y+TS*.55:p.y-TS*.55)+'px';
+}
 
 // ---------------------------------------------------------------- nasabah
+const needOpen=k=>NEED_DAY[k]<=day;
 function needMix(){
-  if(ev&&EVENTS[ev.id].mix) return EVENTS[ev.id].mix;
-  if(day===1) return {S:42,T:40,R:18};
-  return {S:32,T:36,R:16,K:Math.min(22,10+day*2)};
+  let m;
+  if(ev&&EVENTS[ev.id].mix) m={...EVENTS[ev.id].mix};
+  else if(day===1) m={S:42,T:40,R:18};
+  else { m={S:30,T:34,R:13,K:Math.min(22,10+day*2)*mod.kmix,B:14,D:Math.min(9,3+day*.6),A:Math.min(26,loans.length*1.2)}; }
+  for(const k in m) if(!needOpen(k)||!m[k]) delete m[k];
+  return m;
 }
 function pick(mix){ let tot=0; for(const k in mix) tot+=mix[k]; let r=Math.random()*tot; for(const k in mix){ r-=mix[k]; if(r<=0) return k; } return 'S'; }
 function fraudRate(){ if(ev&&EVENTS[ev.id].fraud) return EVENTS[ev.id].fraud; return day<2?0:Math.min(.28,.04+day*.025); }
 function spawnInterval(){ // reputasi tinggi menarik lebih banyak nasabah
-  let b=Math.max(.22,3.0*Math.pow(.8,day-1))*(1.25-rep/200); if(ev&&EVENTS[ev.id].spawn) b/=EVENTS[ev.id].spawn; return b; }
+  let b=Math.max(.06,3.0*Math.pow(.8,day-1))*(1.25-rep/200)/rush(); if(ev&&EVENTS[ev.id].spawn) b/=EVENTS[ev.id].spawn; return b; }
+// nasabah datang bergelombang: ramai saat buka (08.00) dan jam istirahat siang (12.00), sepi di antaranya
+function rush(){ const u=dayT/DAY; return .78+.5*Math.exp(-(((u-.06)/.09)**2))+.75*Math.exp(-(((u-.58)/.09)**2)); }
 const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'], CLOTH=['#e76f51','#2a9d8f','#e9c46a','#264653','#f4a261','#8ab17d','#b56576','#457b9d'];
-function spawn(){
-  if(custs.length>60) return;
-  const need=pick(needMix()), fraud=(need==='T'||need==='K')&&Math.random()<fraudRate()*2.2;
-  const pat=PATIENCE-Math.min(10,(day-1)*1.6); // makin hari makin tidak sabar
-  const c={x:door.x,y:door.y,need,fraud,pat,patMax:pat,state:'new',target:null,retry:0,checked:[],
-    skin:SKIN[(Math.random()*SKIN.length)|0],cloth:CLOTH[(Math.random()*CLOTH.length)|0],bob:Math.random()*6,reason:null,
-    hair:(Math.random()*4)|0,hairCol:['#1c1b19','#3a2a1a','#6e4b26'][(Math.random()*3)|0],
-    hijab:Math.random()<.18?['#8ab17d','#b56576','#457b9d','#e76f51'][(Math.random()*4)|0]:null,dirx:0,diry:0,angryOut:false,puff:0};
-  custs.push(c); doorT=1; route(c);
+const BAGS=['#6e4b26','#b56576','#264653','#c9a55a'];
+const inward=()=>portrait?-Math.PI/2:0;
+function spawn(need){
+  if(custs.length>=MAXIN){ rep=Math.max(0,rep-.5); stat.turned++; if(tAll-lastFull>2){ lastFull=tAll; addFloat(door,T('fl_full'),'#c0392b'); } return; }
+  need=need||pick(needMix());
+  const fraud=(need==='T'||need==='K')&&Math.random()<fraudRate()*2.2;
+  const vip=need==='D', old=!vip&&Math.random()<.13;
+  let pat=(PATIENCE-Math.min(14,(day-1)*1.4))*mod.pat; if(need==='C') pat*=1.3; if(vip) pat*=.8; if(old) pat*=1.15;
+  const hijab=Math.random()<.18?['#8ab17d','#b56576','#457b9d','#e76f51'][(Math.random()*4)|0]:null;
+  const c={x:door.x,y:door.y,need,fraud,old,vip,pat,patMax:pat,state:'new',target:null,retry:0,checked:[],
+    skin:SKIN[(Math.random()*SKIN.length)|0],cloth:vip?'#1f2a44':CLOTH[(Math.random()*CLOTH.length)|0],reason:null,
+    hair:old?3:(Math.random()*4)|0,hairCol:['#1c1b19','#3a2a1a','#6e4b26'][(Math.random()*3)|0],hijab,
+    bag:vip?'#5b3a1e':Math.random()<.35?BAGS[(Math.random()*BAGS.length)|0]:null,phone:Math.random()<.6,
+    glasses:old||(vip&&Math.random()<.5),fa:inward(),ph:Math.random()*6,amp:0,v:0,dirx:0,diry:0,angryOut:false,puff:0,spot:null};
+  custs.push(c); route(c);
 }
+function canServe(s,need){
+  if(!ST[s.type].serve.includes(need)) return false;
+  if(s.type==='atm'&&((need==='T'&&s.stock<=0)||atmOff())) return false;
+  return true;
+}
+const atmOff=()=>!!(ev&&EVENTS[ev.id].atmOff);
 function route(c){
-  const cands=stations.filter(s=>ST[s.type].serve.includes(c.need)&&!(s.type==='atm'&&s.stock<=0));
+  const cands=stations.filter(s=>canServe(s,c.need));
   let best=null,bs=1e9;
   for(const s of cands){ if(s.queue.length>=CAP) continue; const p=center(s); const sc=s.queue.length+Math.hypot(p.x-c.x,p.y-c.y)/TS/5; if(sc<bs){bs=sc;best=s;} }
-  if(best){ best.queue.push(c); c.target=best; c.state='walk'; c.reason=null; }
-  else { c.state='wait'; c.retry=.8; c.reason=cands.length?'full':'none'; if(!c.wx){ c.wx=door.x+(portrait?(Math.random()-.5)*TS*2:TS*(.9+Math.random()*.8)); c.wy=door.y+(portrait?-TS*(.9+Math.random()*.8):(Math.random()-.5)*TS*2); } }
+  if(best){ unseat(c); best.queue.push(c); c.target=best; c.state='walk'; c.reason=null; return; }
+  c.state='wait'; c.retry=.8; c.reason=cands.length?'full':'none';
+  if(c.spot!=='seat'){ const st=freeSeat(c); if(st){ st.s.occ[st.i]=c; c.seat=st; c.spot='seat'; const p=seatPos(st.s,st.i); c.wx=p.x; c.wy=p.y; } }
+  if(!c.spot) standSpot(c);
 }
+function standSpot(c){ c.spot='stand'; c.wx=door.x+(portrait?(Math.random()-.5)*TS*2:TS*(.9+Math.random()*.8)); c.wy=door.y+(portrait?-TS*(.9+Math.random()*.8):(Math.random()-.5)*TS*2); }
+function seatPos(s,i){ const p=center(s); return {x:p.x+(i-1)*TS*.31,y:p.y+TS*.06}; }
+function freeSeat(c){ let best=null,bd=1e9; for(const s of stations){ if(s.type!=='kursi') continue; for(let i=0;i<3;i++){ if(s.occ[i]) continue; const p=seatPos(s,i), d=Math.hypot(p.x-c.x,p.y-c.y); if(d<bd){bd=d;best={s,i};} } } return best; }
+function unseat(c){ if(c.seat){ if(c.seat.s.occ[c.seat.i]===c) c.seat.s.occ[c.seat.i]=null; c.seat=null; } c.sitting=false; c.spot=null; }
 function slotPos(s,i){
   const p=center(s); let dx=door.x-p.x, dy=door.y-p.y; const L=Math.hypot(dx,dy)||1; dx/=L; dy/=L;
   const d=(.72+i*.42)*TS; return {x:p.x+dx*d,y:p.y+dy*d};
 }
 function leave(c,angry){
+  unseat(c);
   if(c.target){ const q=c.target.queue; const i=q.indexOf(c); if(i>=0) q.splice(i,1); c.target=null; }
   c.state='leave'; c.angryOut=!!angry;
-  if(angry){ rep=Math.max(0,rep-3); addFloat(c,T('fl_angry'),'#c0392b'); SFX.angry();
-    if(c.reason==='none'){ stat.leftNone[c.need]=(stat.leftNone[c.need]||0)+1; } else stat.leftQueue++; }
+  if(angry){
+    let pen=c.need==='D'?8:c.need==='C'?6:3; if(ev&&EVENTS[ev.id].watch){ pen*=2; ev.bad++; }
+    rep=Math.max(0,rep-pen); dstat.angry++; addFloat(c,T('fl_angry'),'#c0392b'); SFX.angry();
+    if(c.reason==='none'){ stat.leftNone[c.need]=(stat.leftNone[c.need]||0)+1; } else stat.leftQueue++;
+    // sebagian kembali membawa komplain
+    if(needOpen('C')&&c.need!=='C'&&!closing&&Math.random()<.35){ complaints.push(tAll+10+Math.random()*15); complaints.sort((a,b)=>a-b); }
+  }
 }
-function addFloat(p,txt,col){ floats.push({x:p.x,y:p.y-TS*.4,txt,col,t:1.4}); }
+function addFloat(p,txt,col){ // teks melayang; yang berdekatan ditumpuk ke atas, tidak saling tindih
+  const x=Math.max(OX+TS*.6,Math.min(OX+COLS*TS-TS*.6,p.x)); let y=Math.max(OY+TS*.4,p.y-TS*.4);
+  for(const f of floats) if(Math.abs(f.x-x)<TS*1.1&&Math.abs(f.y-y)<TS*.3&&f.t>.7) y=f.y-TS*.32;
+  floats.push({x,y,txt,col,t:1.4}); }
 function addBurst(x,y,col,n){ // letusan partikel kosmetik (koin, bintang, uap)
   for(let i=0;i<n;i++){ const a=Math.random()*6.283, v=TS*(1+Math.random()*1.6);
     parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-TS*1.5,r:TS*(.03+Math.random()*.045),col,t:.7,tt:.7}); } }
+function fly(a,b,kind){ flies.push({x0:a.x,y0:a.y-TS*.12,x1:b.x,y1:b.y-TS*.12,t:0,dur:.5,kind}); } // uang/berkas berpindah tangan
 
 // ---------------------------------------------------------------- kejadian
 function startEvent(){
-  const pool=['gajian','promo','lambat','penipu'].filter(k=>!(k==='penipu'&&day<3));
+  const pool=Object.keys(EVENTS).filter(k=>EVENTS[k].day<=day);
   const id=pool[(Math.random()*pool.length)|0]; const d=EVENTS[id];
-  ev={id,t:d.dur,dur:d.dur};
-  $('bIc').textContent=d.ic; $('bT').textContent=T('ev_'+id); $('bD').textContent=T('evd_'+id);
-  const f=$('bFix'); f.hidden=!d.fix; if(d.fix) f.textContent=T('fix_'+id,{c:rp(FIXCOST)});
-  $('banner').classList.add('on'); SFX.event();
+  ev={id,t:d.dur,dur:d.dur,bad:0}; SFX.event();
 }
-function endEvent(){ ev=null; $('banner').classList.remove('on'); nextEv=tAll+Math.max(8,20-day*2)+Math.random()*20; }
-$('bFix').onclick=()=>{ if(ev&&kas>=FIXCOST){ kas-=FIXCOST; endEvent(); hud(); } };
+function endEvent(){
+  if(ev&&EVENTS[ev.id].watch&&ev.bad===0){ rep=Math.min(100,rep+10); okNote(T('direksiOk')); SFX.day(); }
+  ev=null; nextEv=tAll+Math.max(8,20-day*2)+Math.random()*20;
+}
+$('bFix').onclick=()=>{ const d=ev&&EVENTS[ev.id]; if(d&&d.fix&&kas>=d.fix){ kas-=d.fix; endEvent(); hud(); } };
 
 // ---------------------------------------------------------------- langkah simulasi
+function turn(o,ta,dt){ let d=ta-o.fa; d=Math.atan2(Math.sin(d),Math.cos(d)); const m=10*dt; o.fa+=Math.abs(d)<m?d:Math.sign(d)*m; }
+function moveTo(o,x,y,max,dt){ // percepat saat mulai, perlambat menjelang tiba; langkah kaki mengikuti jarak tempuh
+  const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);
+  if(d<1.5){ o.x=x;o.y=y;o.v=0;return true; }
+  o.v=Math.min(max,(o.v||0)+max*5*dt,Math.max(TS*.7,d*6));
+  const m=Math.min(d,o.v*dt); o.dirx=dx/d; o.diry=dy/d; o.x+=o.dirx*m; o.y+=o.diry*m;
+  o.ph+=m/(TS*.15); o.amp=Math.min(1,o.amp+dt*13);
+  return false;
+}
+const guardR=s=>(ST.satpam.radius+LV_RAD[s.lv])*mod.radius;
+const guardCatch=s=>Math.min(.98,CATCH+LV_CATCH[s.lv]+mod.catchAdd);
+function catchFraud(s,c){
+  stat.caught++; dstat.caught++; rep=Math.min(100,rep+1); kas+=30; dstat.inc+=30;
+  addFloat(c,T('fl_caught'),'#0f5257'); addBurst(c.x,c.y-TS*.2,'#ffffff',8); SFX.caught();
+  if(c.target){ const q=c.target.queue, i=q.indexOf(c); if(i>=0) q.splice(i,1); c.target=null; }
+  unseat(c); c.fraud=false; c.caught=true; c.state='caught'; c.amp=0; s.gs='chase'; s.prey=c;
+}
+function guardStep(s,dt){ // satpam: berjaga, mengejar penipu, menggiringnya ke pintu, lalu kembali
+  const g=s.g, c=s.prey; g.amp=Math.max(0,g.amp-dt*5);
+  if(s.gs!=='post'&&(!c||c.gone)){ s.gs='post'; s.prey=null; }
+  if(s.gs==='chase'){
+    const dx=g.x-c.x, dy=g.y-c.y, d=Math.hypot(dx,dy)||1;
+    if(d<TS*.4||moveTo(g,c.x+dx/d*TS*.34,c.y+dy/d*TS*.34,TS*3.3,dt)){ s.gs='escort'; c.state='escort'; }
+  } else if(s.gs==='escort'){
+    c.amp=Math.max(0,c.amp-dt*5);
+    const done=moveTo(c,door.x,door.y,TS*1.4,dt)||Math.hypot(c.x-door.x,c.y-door.y)<TS*.25; turn(c,Math.atan2(c.diry,c.dirx),dt);
+    const dx=g.x-c.x, dy=g.y-c.y, d=Math.hypot(dx,dy)||1; if(d>TS*.36) moveTo(g,c.x+dx/d*TS*.34,c.y+dy/d*TS*.34,TS*1.8,dt);
+    if(done){ c.gone=true; s.gs='post'; s.prey=null; }
+  } else { const p=center(s); moveTo(g,p.x,p.y,TS*2,dt); }
+  let ta=null;
+  if(g.amp>.15) ta=Math.atan2(g.diry,g.dirx);
+  else if(c) ta=Math.atan2(c.y-g.y,c.x-g.x);
+  else { let bd=1e9; for(const q of custs){ if(q.state==='leave') continue; const d2=(q.x-g.x)**2+(q.y-g.y)**2; if(d2<bd){ bd=d2; ta=Math.atan2(q.y-g.y,q.x-g.x); } } if(ta===null) ta=Math.atan2(door.y-g.y,door.x-g.x); }
+  turn(g,ta,dt);
+}
+function separate(dt){ // nasabah yang berdiri/berjalan saling memberi ruang, tidak menumpuk
+  const R=TS*.36, ok=c=>(c.state==='wait'&&!c.seat)||c.state==='walk'||(c.state==='leave'&&Math.hypot(c.x-door.x,c.y-door.y)>TS*.7);
+  for(let i=0;i<custs.length;i++){ const a=custs[i]; if(!ok(a)) continue;
+    for(let j=i+1;j<custs.length;j++){ const b=custs[j]; if(!ok(b)) continue;
+      const dx=b.x-a.x, dy=b.y-a.y, d2=dx*dx+dy*dy; if(d2>=R*R||d2<.01) continue;
+      const d=Math.sqrt(d2), p=(R-d)*.5*Math.min(1,dt*8)/d; a.x-=dx*p; a.y-=dy*p; b.x+=dx*p; b.y+=dy*p; } }
+}
+function finish(s,c){
+  s.queue.shift(); s.t=0;
+  let inc=INCOME[c.need];
+  if(c.need==='S'||c.need==='D') inc*=mod.fund*(c.need==='S'&&ev&&EVENTS[ev.id].setor||1);
+  if(c.need==='K2') inc*=mod.loanInc;
+  inc=Math.round(inc);
+  if(s.type==='atm'&&c.need==='T') s.stock--;
+  if(inc){ kas+=inc; dstat.inc+=inc; addFloat(c,'+'+rp(inc),'#2e8b57'); addBurst(c.x,c.y-TS*.3,'#f2b134',6); }
+  if(c.need==='T') fly(center(s),c,'cash'); else if(c.need==='K2'||c.need==='R') fly(center(s),c,'doc');
+  if(c.need==='K'){ c.need='K2'; c.target=null; c.pat=Math.max(c.pat,16); c.patMax=Math.max(c.patMax,c.pat); route(c); return; }
+  served++; dstat.served++;
+  let r=Math.max(.15,.6*Math.pow(.9,day-1)); if(c.need==='C'){ r=3; addFloat(c,T('fl_solved'),'#0f5257'); } else if(c.need==='D') r=2;
+  rep=Math.min(100,rep+r);
+  if(c.need==='K2') loans.push(s.lv);
+  if(c.need==='A'&&loans.length&&Math.random()<.2) loans.splice((Math.random()*loans.length)|0,1); // lunas
+  SFX.ting(); c.target=null; c.state='leave'; c.happy=true;
+}
 function update(dt){
   tAll+=dt; dayT+=dt;
-  // datang
-  spawnAcc+=dt; let iv=spawnInterval(); while(spawnAcc>=iv){ spawnAcc-=iv; spawn(); }
-  // kejadian
-  if(day>=2){ if(!ev&&nextEv===0) nextEv=tAll+15+Math.random()*20; if(!ev&&tAll>=nextEv) startEvent(); }
-  if(ev){ ev.t-=dt; $('bBar').style.width=(ev.t/ev.dur*100)+'%'; if(ev.t<=0) endEvent(); }
-  const slow=ev&&EVENTS[ev.id].slow?EVENTS[ev.id].slow:1;
+  if(!closing){
+    spawnAcc+=dt; const iv=spawnInterval(); while(spawnAcc>=iv){ spawnAcc-=iv; spawn(); }
+    while(complaints.length&&complaints[0]<=tAll){ complaints.shift(); spawn('C'); }
+    if(day>=2){ if(!ev&&nextEv===0) nextEv=tAll+12+Math.random()*16; if(!ev&&tAll>=nextEv&&dayT<DAY-14) startEvent(); }
+    if(dayT>=DAY){ closing=true; closeT=0; complaints=[]; if(ev) endEvent(); }
+  } else {
+    closeT+=dt;
+    if(closeT>=CLOSE_MAX) for(const c of custs) if(c.state!=='leave'&&c.state!=='caught'&&c.state!=='escort') leave(c,false);
+  }
+  if(ev){ ev.t-=dt; if(ev.t<=0) endEvent(); }
+  const slow=ev&&EVENTS[ev.id].slow||1;
 
   // loket melayani
   for(const s of stations){
-    if(s.type==='satpam') continue;
-    if(s.type==='atm'&&s.stock<=0) stat.atmEmpty+=dt;
+    if(s.type==='satpam'){ s.ready=Math.max(0,s.ready-dt); guardStep(s,dt); continue; }
+    if(s.type==='kursi') continue;
+    if(s.ready>0){ s.ready-=dt; continue; } // pegawai baru masih orientasi
+    s.alarm=Math.max(0,s.alarm-dt);
+    if(s.type==='atm'&&s.stock<=0){ stat.atmEmpty+=dt;
+      if(mod.cit){ s.cit=(s.cit||0)+dt; if(s.cit>5&&kas>=REFILL/2){ s.cit=0; kas-=REFILL/2; s.stock=atmMax(s); addFloat(center(s),'−'+rp(REFILL/2),'#3a6ea5'); } } }
     const c=s.queue[0];
-    if(!c) { s.t=0; continue; }
+    if(s.type!=='atm'){ const p=center(s), q=c||slotPos(s,0); turn(s,Math.atan2(q.y-p.y,q.x-p.x),dt); } // petugas menoleh ke nasabahnya
+    if(!c){ s.t=0; continue; }
     if(c.state!=='serving'){
       const sp=slotPos(s,0);
-      if(c.state==='queue'&&Math.hypot(c.x-sp.x,c.y-sp.y)<3&&!(s.type==='atm'&&s.stock<=0)){
-        if(c.fraud){ // penipu sampai di loket
-          kas-=c.need==='K'?180:100; rep=Math.max(0,rep-5); stat.fraud++; addFloat(c,T('fl_fraud'),'#d7263d'); addBurst(c.x,c.y-TS*.3,'#d7263d',7); SFX.fraud();
-          c.fraud=false; c.wasFraud=true; leave(c,false); continue;
+      if(c.state==='queue'&&Math.hypot(c.x-sp.x,c.y-sp.y)<3&&canServe(s,c.need)){
+        if(c.fraud){ // penipu sampai di loket lalu kabur
+          const loss=Math.round((c.need==='K'?180:100)*mod.fraudLoss); kas-=loss; dstat.fraud+=loss;
+          rep=Math.max(0,rep-5); stat.fraud++; addFloat(c,T('fl_fraud'),'#d7263d'); addBurst(c.x,c.y-TS*.3,'#d7263d',7); SFX.fraud();
+          c.fraud=false; c.run=true; s.alarm=2; leave(c,false); continue;
         }
-        c.state='serving'; s.t=0; s.dur=ST[s.type].time[c.need]*(s.type==='atm'?1:slow);
+        c.state='serving'; s.t=0; s.dur=ST[s.type].time[c.need]*LV_TIME[s.lv]*mod.speed*(s.type==='atm'?1:slow);
+        if('SABD'.includes(c.need)) fly(c,center(s),'cash');
       }
       continue;
     }
     s.t+=dt;
-    if(s.t>=s.dur){
-      s.queue.shift(); s.t=0;
-      let inc=INCOME[c.need]; if(c.need==='S'&&ev&&EVENTS[ev.id].setor) inc*=EVENTS[ev.id].setor;
-      if(s.type==='atm') s.stock--;
-      if(inc){ kas+=inc; addFloat(c,'+'+rp(inc),'#2e8b57'); addBurst(c.x,c.y-TS*.3,'#f2b134',6); }
-      if(c.need==='K'){ c.need='K2'; c.target=null; c.pat=Math.max(c.pat,16); c.patMax=Math.max(c.patMax,c.pat); route(c); }
-      else { served++; rep=Math.min(100,rep+.6); SFX.ting(); c.target=null; c.state='leave'; }
-    }
+    if(s.t>=s.dur) finish(s,c);
   }
   // nasabah bergerak
   const spd=2.3*TS;
   for(const c of custs){
-    c.bob+=dt*9;
-    if(c.state==='walk'||c.state==='queue'||c.state==='wait'){ c.pat-=dt; if(c.pat<=0){ leave(c,true); continue; } }
-    if(c.state==='wait'){ c.retry-=dt; moveTo(c,c.wx,c.wy,spd*.6,dt); if(c.retry<=0) route(c); }
-    else if(c.state==='walk'||c.state==='queue'){
-      const i=c.target.queue.indexOf(c), p=slotPos(c.target,i);
-      if(moveTo(c,p.x,p.y,spd,dt)) c.state='queue';
-    } else if(c.state==='leave'){ if(moveTo(c,door.x,door.y,spd*1.1,dt)){ c.gone=true; doorT=1; }
+    c.amp=Math.max(0,c.amp-dt*5);
+    if(c.state==='caught'||c.state==='escort') continue; // diurus satpam
+    if(c.state==='walk'||c.state==='queue'||c.state==='wait'){ c.pat-=dt*(c.sitting?.45:1); if(c.pat<=0){ leave(c,true); continue; } }
+    const sp=spd*(c.old?.62:1);
+    if(c.state==='wait'){ c.retry-=dt; if(moveTo(c,c.wx,c.wy,sp*(c.seat?1:.6),dt)&&c.seat) c.sitting=true; if(c.retry<=0) route(c); }
+    else if(c.state==='walk'||c.state==='queue'){ const p=slotPos(c.target,c.target.queue.indexOf(c)); if(moveTo(c,p.x,p.y,sp,dt)) c.state='queue'; }
+    else if(c.state==='leave'){
+      if(moveTo(c,door.x,door.y,sp*(c.run?1.9:1.1),dt)||Math.hypot(c.x-door.x,c.y-door.y)<TS*.25) c.gone=true;
       if(c.angryOut){ c.puff-=dt; if(c.puff<=0){ c.puff=.22; parts.push({x:c.x,y:c.y-TS*.3,vx:(Math.random()-.5)*TS,vy:-TS*1.2,r:TS*.05,col:'#d7263d',t:.5,tt:.5}); } } }
-    // satpam memeriksa penipu yang lewat
-    if(c.fraud&&c.state!=='leave') for(const s of stations){ if(s.type!=='satpam'||c.checked.includes(s)) continue;
-      const p=center(s); if(Math.hypot(p.x-c.x,p.y-c.y)<ST.satpam.radius*TS){ c.checked.push(s);
-        if(Math.random()<CATCH){ stat.caught++; rep=Math.min(100,rep+1); kas+=30; addFloat(c,T('fl_caught'),'#0f5257'); addBurst(c.x,c.y-TS*.2,'#ffffff',9); SFX.caught(); c.fraud=false; c.caught=true; leave(c,false); c.gone=true; s.pop=1; break; } } }
+    // arah hadap: ke loket saat antre/dilayani, ke depan saat duduk, searah jalan saat berjalan
+    let ta=null;
+    if((c.state==='queue'||c.state==='serving')&&c.target&&c.amp<.3){ const p=center(c.target); ta=Math.atan2(p.y-c.y,p.x-c.x); }
+    else if(c.sitting) ta=Math.PI/2; else if(c.amp>.1) ta=Math.atan2(c.diry,c.dirx);
+    if(ta!==null) turn(c,ta,dt);
+    // satpam di pos memeriksa penipu yang lewat
+    if(c.fraud&&c.state!=='leave') for(const s of stations){ if(s.type!=='satpam'||s.gs!=='post'||s.ready>0||c.checked.includes(s)) continue;
+      if(Math.hypot(s.g.x-c.x,s.g.y-c.y)<guardR(s)*TS){ c.checked.push(s); if(Math.random()<guardCatch(s)){ catchFraud(s,c); break; } } }
   }
+  separate(dt);
   custs=custs.filter(c=>!c.gone);
   for(const f of floats) f.t-=dt; floats=floats.filter(f=>f.t>0);
+  for(const f of flies) f.t+=dt; flies=flies.filter(f=>f.t<f.dur);
   for(const p of parts){ p.t-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=TS*9*dt; } parts=parts.filter(p=>p.t>0);
-  doorT=Math.max(0,doorT-dt*1.8); dayFlash=Math.max(0,dayFlash-dt*1.4);
-  if(hintTimer>0){ hintTimer-=dt; if(hintTimer<=0) setHint(null); }
+  const near=custs.some(c=>Math.hypot(c.x-door.x,c.y-door.y)<TS*1.3);
+  doorO=Math.max(0,Math.min(1,doorO+(near?dt*3.5:-dt*2))); dayFlash=Math.max(0,dayFlash-dt*1.2);
+  if(!hinted.up&&day<=2&&kas>=650&&stations.length>=2&&dayT>25){ hinted.up=1; setHint('hintUp'); }
 
-  // hari berganti
-  if(dayT>=DAY){
-    let g=0; for(const s of stations) g+=ST[s.type].wage; g=Math.round(g*(1+.12*(day-1))); kas-=g; // gaji naik 12%/hari stat.payroll+=g;
-    showToast(T('dayDone',{d:day}),T('daySub',{s:served,g:rp(g)})); SFX.day(); dayFlash=.8;
-    day++; dayT=0; if(day===2) setHint('hint2');
-    if(kas<KAS_MIN) stat.wageNeg=true;
-  }
-  if(rep<=0||kas<KAS_MIN) gameOver(rep<=0?'overRep':'overKas');
+  if(rep<=0||kas<KAS_MIN){ gameOver(rep<=0?'overRep':'overKas'); return; }
+  if(closing&&!custs.length) endDay();
 }
-function moveTo(c,x,y,spd,dt){ const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy); if(d<2){c.x=x;c.y=y;return true;} const m=Math.min(d,spd*dt); c.dirx=dx/d; c.diry=dy/d; c.x+=dx/d*m; c.y+=dy/d*m; return false; }
-let toastT=0;
-function showToast(a,b){ $('toastT').textContent=a; $('toastS').textContent=b; $('toast').classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>$('toast').classList.remove('on'),2200); }
+
+// ---------------------------------------------------------------- pergantian hari
+function wageDue(){ let g=0; for(const s of stations) g+=ST[s.type].wage*LV_WAGE[s.lv]; return Math.round(g*(1+.14*(day-1))*mod.wage); }
+function endDay(){
+  between=true; closePop();
+  const g=wageDue(); kas-=g; dstat.wage=g;
+  let npl=0; loans=loans.filter(q=>{ if(Math.random()<NPL[q]*mod.npl){ npl++; return false; } return true; });
+  kas-=npl*NPL_LOSS; dstat.npl=npl; stat.nplTot+=npl;
+  hud();
+  if(kas<KAS_MIN){ stat.wageNeg=true; gameOver('overKas'); return; }
+  showReport();
+}
+function showReport(){
+  const d=dstat, loss=d.fraud+d.npl*NPL_LOSS, net=d.inc-d.wage-loss;
+  $('dT').textContent=T('dayRep',{d:day});
+  const row=(l,v,cls)=>`<div class="${cls||''}"><span>${l}</span><b class="${v<0?'neg':'pos'}">${v<0?'−':'+'}${rp(Math.abs(v))}</b></div>`;
+  $('dPL').innerHTML=row(T('pl_inc'),d.inc)+row(T('pl_wage'),-d.wage)+(loss?row(T('pl_loss',{n:d.npl}),-loss):'')+row(T('pl_net'),net,'net');
+  $('dMeta').textContent=T('dmeta',{s:d.served,a:d.angry,c:d.caught,l:loans.length});
+  const nt=I18N[LANG]['new'+(day+1)]; $('dNew').hidden=!nt; if(nt) $('dNew').textContent=T('tomorrow')+nt;
+  const av=Object.keys(PERK).filter(k=>(PERK[k].day||1)<=day+1&&(perkLv[k]||0)<PERK[k].max);
+  for(let i=av.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [av[i],av[j]]=[av[j],av[i]]; }
+  offer=av.slice(0,3);
+  $('perks').innerHTML=offer.map((k,i)=>`<button class="perk" data-i="${i}"><i>${i+1}${PERK[k].max<99?' · '+((perkLv[k]||0)+1)+'/'+PERK[k].max:''}</i><b>${T('pk_'+k)}</b><span>${T('pd_'+k,{c:rp(modalAmt())})}</span></button>`).join('');
+  $('perks').querySelectorAll('.perk').forEach(b=>b.onclick=()=>pickPerk(+b.dataset.i));
+  showExp(); SFX.day(); $('dayOv').classList.add('on');
+}
+function expand(){
+  if(!between||ext>=EXT_COST.length||kas<EXT_COST[ext]) return;
+  kas-=EXT_COST[ext]; ext++; SFX.up();
+  if(portrait){ ROWS++; grid.unshift(Array(COLS).fill(null)); for(const s of stations) s.cy++; } // baris baru di sisi jauh dari pintu
+  else { COLS++; for(const r of grid) r.push(null); }
+  fit(); hud(); showExp();
+}
+function showExp(){
+  const b=$('dExp'), c=EXT_COST[ext]; b.hidden=c===undefined; $('dKas').textContent=T('kasNow',{k:rp(kas)});
+  if(c!==undefined){ b.innerHTML=`<b>${T('ext_t')}</b><span>${T(portrait?'ext_row':'ext_col')} · ${rp(c)}</span>`; b.disabled=kas<c; }
+}
+$('dExp').onclick=expand;
+function pickPerk(i){
+  const k=offer[i]; if(!between||!k) return;
+  perkLv[k]=(perkLv[k]||0)+1; PERK[k].go(); SFX.up();
+  $('dayOv').classList.remove('on');
+  day++; dayT=0; closing=false; closeT=0; spawnAcc=0; nextEv=0; dstat=newDstat(); dayFlash=1; between=false;
+  if(I18N.id['new'+day]) setHint('new'+day);
+  buildTools(); hud();
+}
 
 function gameOver(why){
-  over=true; running=false; $('banner').classList.remove('on');
+  over=true; running=false; between=false; closePop(); ev=null; $('dayOv').classList.remove('on');
   $('overT').textContent=T(why); $('oS').textContent=served; $('oD').textContent=day; $('oC').textContent=stat.caught;
   const best=+(store.get('lr_best')||0); $('newBest').hidden=served<=best; if(served>best) store.set('lr_best',served);
   // tips: urutkan sebab menurut besar kerugiannya
@@ -501,6 +838,8 @@ function gameOver(why){
   if(stat.leftQueue) tips.push([stat.leftQueue,T('tip_queue',{n:stat.leftQueue})]);
   if(stat.wageNeg||why==='overKas') tips.push([8,T('tip_wage')]);
   if(stat.atmEmpty>15) tips.push([stat.atmEmpty/4,T('tip_atm')]);
+  if(stat.turned) tips.push([stat.turned/2,T('tip_full',{n:stat.turned})]);
+  if(stat.nplTot>=3) tips.push([stat.nplTot*3,T('tip_npl',{n:stat.nplTot})]);
   tips.sort((a,b)=>b[0]-a[0]); if(!tips.length) tips.push([0,T('tip_gen')]);
   $('tips').innerHTML=tips.slice(0,2).map(t=>'<li>'+t[1]+'</li>').join('');
   setTimeout(()=>$('overOv').classList.add('on'),500);
@@ -510,105 +849,145 @@ function gameOver(why){
 function hud(){
   $('kasV').textContent=rp(kas); $('kasV').classList.toggle('neg',kas<0);
   const r=$('repI'); r.style.width=rep+'%'; r.style.background=rep>50?'#f2b134':rep>25?'#f08a24':'#d7263d';
-  $('dayL').textContent=T('day')+' '+day; const m=Math.floor(dayT/DAY*420); $('clock').textContent=String(8+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-  $('srvV').textContent=served; syncPoor();
+  $('dayL').textContent=T('day')+' '+day; const m=Math.min(420,Math.floor(dayT/DAY*420)); $('clock').textContent=String(8+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  $('srvV').textContent=served; syncPoor(); refreshPop();
 }
 function rr(x,y,w,h,r){ cx.beginPath(); cx.roundRect(x,y,w,h,r); }
+function dot(x,y,r){ cx.beginPath(); cx.arc(x,y,r,0,7); cx.fill(); }
 function drawStation(s){
   const p=center(s), d=ST[s.type], k=TS, pop=s.pop>0?1+s.pop*.15:1; s.pop=Math.max(0,s.pop-.06);
   cx.save(); cx.translate(p.x,p.y); cx.scale(pop,pop);
-  // bayangan
-  cx.fillStyle='rgba(60,40,10,.18)'; rr(-k*.42,-k*.3,k*.86,k*.7,6); cx.fill();
-  if(s.type==='satpam'){
-    cx.strokeStyle='rgba(45,52,54,.22)'; cx.setLineDash([4,5]); cx.lineWidth=2; cx.beginPath(); cx.arc(0,0,d.radius*k,0,7); cx.stroke(); cx.setLineDash([]);
+  const prep=s.ready>0&&s.type!=='satpam'; if(prep) cx.globalAlpha=.55;
+  if(s.type==='satpam'){ // pos jaga: keset + lingkar pengawasan (pudar saat satpam meninggalkan pos)
+    const at=s.gs==='post'&&Math.hypot(s.g.x-p.x,s.g.y-p.y)<TS*.2, R=guardR(s)*k;
+    cx.globalAlpha=at?1:.35;
+    cx.strokeStyle='rgba(45,52,54,.22)'; cx.setLineDash([4,5]); cx.lineWidth=2; cx.beginPath(); cx.arc(0,0,R,0,7); cx.stroke(); cx.setLineDash([]);
     cx.fillStyle='rgba(45,52,54,.06)'; cx.fill();
-    // gelombang pengawas mengembang berkala
-    const pw=(tAll*.5+s.seed)%1; cx.strokeStyle=`rgba(45,52,54,${((1-pw)*.3).toFixed(3)})`; cx.lineWidth=2;
-    cx.beginPath(); cx.arc(0,0,pw*d.radius*k,0,7); cx.stroke();
-    // satpam menghadap nasabah terdekat; kalau sepi, menghadap pintu
-    let fx=door.x-p.x, fy=door.y-p.y, bd=1e9;
-    for(const c of custs){ if(c.state==='leave') continue; const d2=(c.x-p.x)*(c.x-p.x)+(c.y-p.y)*(c.y-p.y); if(d2<bd){ bd=d2; fx=c.x-p.x; fy=c.y-p.y; } }
-    const fl=Math.hypot(fx,fy)||1;
-    person(0,-k*.02,'#2d3436',s.skin,k*1.05,true,{hair:s.hair,fx:fx/fl,fy:fy/fl});
+    if(at){ const pw=(tAll*.5+s.seed)%1; cx.strokeStyle=`rgba(45,52,54,${((1-pw)*.3).toFixed(3)})`; cx.lineWidth=2; cx.beginPath(); cx.arc(0,0,pw*R,0,7); cx.stroke(); }
+    cx.globalAlpha=1; cx.fillStyle='#3d4446'; rr(-k*.26,k*.1,k*.52,k*.2,4); cx.fill(); cx.fillStyle='#c9a55a'; rr(-k*.2,k*.16,k*.4,k*.03,1); cx.fill();
+    pips(s,k);
+  } else if(s.type==='kursi'){ // bangku tunggu tiga dudukan
+    cx.fillStyle='rgba(60,40,10,.16)'; rr(-k*.48,-k*.24,k*.96,k*.56,6); cx.fill();
+    cx.fillStyle='#5f452b'; rr(-k*.47,-k*.3,k*.94,k*.16,5); cx.fill();
+    cx.fillStyle='#8a6a45'; rr(-k*.47,-k*.1,k*.94,k*.3,5); cx.fill();
+    for(let i=0;i<3;i++){ cx.fillStyle='#2a9d8f'; rr((i-1)*k*.31-k*.13,-k*.07,k*.26,k*.22,4); cx.fill(); cx.fillStyle='rgba(255,255,255,.18)'; rr((i-1)*k*.31-k*.11,-k*.05,k*.22,k*.05,2); cx.fill(); }
   } else if(s.type==='atm'){
+    cx.fillStyle='rgba(60,40,10,.18)'; rr(-k*.42,-k*.3,k*.86,k*.7,6); cx.fill();
     cx.fillStyle=d.col; rr(-k*.32,-k*.42,k*.64,k*.8,5); cx.fill();
-    // layar: kilau berjalan + LED berkedip
+    // layar: kilau berjalan + LED berkedip (mati saat listrik padam)
+    const off=atmOff();
     cx.save(); rr(-k*.22,-k*.32,k*.44,k*.26,3); cx.clip();
-    cx.fillStyle='#cfe3f5'; cx.fillRect(-k*.22,-k*.32,k*.44,k*.26);
-    cx.fillStyle='rgba(255,255,255,.55)'; const sy=-k*.36+((tAll*30+s.seed*97)%(k*.34)); cx.fillRect(-k*.22,sy,k*.44,k*.05);
+    cx.fillStyle=off?'#1b2a3a':'#cfe3f5'; cx.fillRect(-k*.22,-k*.32,k*.44,k*.26);
+    if(!off){ cx.fillStyle='rgba(255,255,255,.55)'; const sy=-k*.36+((tAll*30+s.seed*97)%(k*.34)); cx.fillRect(-k*.22,sy,k*.44,k*.05);
+      if(s.queue[0]&&s.queue[0].state==='serving'){ cx.fillStyle='#3a6ea5'; for(let i=0;i<3;i++) cx.fillRect(-k*.16+i*k*.11,-k*.2,k*.08,k*.05); } }
     cx.restore();
-    cx.fillStyle=Math.sin(tAll*4+s.seed*9)>0?'#7be495':'#2e8b57'; cx.beginPath(); cx.arc(k*.24,-k*.36,k*.028,0,7); cx.fill();
+    cx.fillStyle=off?'#555':Math.sin(tAll*4+s.seed*9)>0?'#7be495':'#2e8b57'; dot(k*.24,-k*.36,k*.028);
     cx.fillStyle='#1b2a3a'; rr(-k*.16,k*.05,k*.32,k*.06,2); cx.fill();
     if(s.stock<=0){ cx.globalAlpha=.55+.45*Math.sin(tAll*6); cx.fillStyle='#d7263d'; rr(-k*.4,-k*.12,k*.8,k*.26,4); cx.fill(); cx.globalAlpha=1; cx.fillStyle='#fff'; cx.font=`800 ${k*.16}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(T('empty'),0,k*.01); }
-    else { cx.fillStyle='rgba(255,255,255,.85)'; cx.fillRect(-k*.22,k*.24,k*.44*(s.stock/d.stock),k*.05); }
-  } else {
-    // pegawai di balik meja + monitor kecil; menghadap nasabah yang dilayani (atau sisi antrean)
-    let fx, fy; const qc=s.queue[0];
-    if(qc){ fx=qc.x-p.x; fy=qc.y-p.y; } else { const sp=slotPos(s,0); fx=sp.x-p.x; fy=sp.y-p.y; }
-    const fl=Math.hypot(fx,fy)||1;
-    person(0,-k*.2,d.col,s.skin,k*.95,false,{sit:true,hair:s.hair,hairCol:s.hairCol,fx:fx/fl,fy:fy/fl});
+    else { cx.fillStyle='rgba(255,255,255,.85)'; cx.fillRect(-k*.22,k*.24,k*.44*Math.min(1,s.stock/atmMax(s)),k*.05); }
+    pips(s,k);
+  } else { // meja pegawai: petugas menghadap nasabahnya, tangan mengecap/mengetik saat melayani
+    cx.fillStyle='rgba(60,40,10,.18)'; rr(-k*.42,-k*.3,k*.86,k*.7,6); cx.fill();
+    const qc=s.queue[0], busy=qc&&qc.state==='serving';
+    person(0,-k*.2,k*.95,{cloth:d.col,skin:s.skin,sit:true,hair:s.hair,hairCol:s.hairCol,fa:s.fa,mood:busy?.6:0});
     cx.fillStyle='#1c1b19'; rr(k*.2,-k*.19,k*.16,k*.11,2); cx.fill();
-    cx.fillStyle='#8a5a2b'; rr(-k*.44,-k*.04,k*.88,k*.34,5); cx.fill();
+    cx.fillStyle=s.type==='prior'?'#f3e0a8':'#9fd3e6'; rr(k*.215,-k*.18,k*.13,k*.075,1); cx.fill();
+    cx.fillStyle=s.type==='prior'?'#5b3a1e':'#8a5a2b'; rr(-k*.44,-k*.04,k*.88,k*.34,5); cx.fill();
     cx.fillStyle=d.col; rr(-k*.44,-k*.04,k*.88,k*.1,4); cx.fill();
-    cx.fillStyle='#fbf6ea'; cx.font=`800 ${k*.15}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(T('t_'+s.type).toUpperCase(),0,k*.19);
+    if(s.type==='prior'){ cx.fillStyle='#c9a55a'; cx.fillRect(-k*.44,k*.06,k*.88,k*.02); cx.fillStyle='#7a4a2a'; dot(-k*.34,-k*.08,k*.06); cx.fillStyle='#3f8f4f'; dot(-k*.37,-k*.15,k*.05); dot(-k*.3,-k*.16,k*.045); dot(-k*.34,-k*.21,k*.04); }
+    if(s.type==='analis'){ for(let i=0;i<3;i++){ cx.fillStyle=['#e9c46a','#f4a261','#8ab17d'][i]; rr(-k*.4,-k*.09-i*k*.025,k*.16,k*.06,1); cx.fill(); } }
+    if(s.type==='teller'){ cx.fillStyle='#2b2b2b'; rr(-k*.38,-k*.07,k*.1,k*.06,1); cx.fill(); cx.fillStyle='#b23a48'; rr(-k*.37,-k*.065,k*.08,k*.04,1); cx.fill(); }
+    const tap=busy?-Math.abs(Math.sin(tAll*(s.type==='teller'?7:13)+s.seed*9))*k*.06:0;
+    cx.fillStyle=s.skin; dot(-k*.13,-k*.01,k*.04); dot(k*.12,-k*.01+tap,k*.04);
+    if(s.alarm>0&&Math.sin(tAll*18)>0){ cx.fillStyle='#ff3048'; dot(k*.38,-k*.3,k*.05); }
+    const lab=T('t_'+s.type).toUpperCase(), fs=Math.min(k*.15,k*.82/(lab.length*.62));
+    cx.fillStyle='#fbf6ea'; cx.font=`800 ${fs}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(lab,0,k*.19);
+    pips(s,k);
   }
+  if(prep){ cx.globalAlpha=1; cx.fillStyle='rgba(251,246,234,.9)'; dot(0,-k*.05,k*.17); cx.strokeStyle='#0f5257'; cx.lineWidth=3; cx.beginPath(); cx.arc(0,-k*.05,k*.17,-Math.PI/2,-Math.PI/2+(1-s.ready/READY)*Math.PI*2); cx.stroke();
+    cx.fillStyle='#0f5257'; cx.font=`800 ${k*.16}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(Math.ceil(s.ready),0,-k*.04); }
   // progres layanan
-  if(s.queue[0]&&s.queue[0].state==='serving'&&s.dur){ cx.fillStyle='rgba(0,0,0,.2)'; cx.fillRect(-k*.4,-k*.5,k*.8,4); cx.fillStyle='#2e8b57'; cx.fillRect(-k*.4,-k*.5,k*.8*Math.min(1,s.t/s.dur),4); }
+  if(s.queue&&s.queue[0]&&s.queue[0].state==='serving'&&s.dur){ cx.fillStyle='rgba(0,0,0,.2)'; cx.fillRect(-k*.4,-k*.5,k*.8,4); cx.fillStyle='#2e8b57'; cx.fillRect(-k*.4,-k*.5,k*.8*Math.min(1,s.t/s.dur),4); }
   cx.restore();
 }
-function person(x,y,cloth,skin,k,cap,o){
-  o=o||{}; const hy=y-k*.08, fx=o.fx||0, fy=o.fy||0, away=fy<-.45; // away: membelakangi kamera
-  // kaki melangkah + lengan berayun (pegawai di balik meja: tak digambar)
-  if(!o.sit){ const st=Math.sin(o.ph||0)*k*.08;
-    cx.strokeStyle='#3a3226'; cx.lineWidth=k*.055; cx.lineCap='round';
-    cx.beginPath(); cx.moveTo(x-k*.055,y+k*.18); cx.lineTo(x-k*.055+st,y+k*.32);
-    cx.moveTo(x+k*.055,y+k*.18); cx.lineTo(x+k*.055-st,y+k*.32); cx.stroke();
-    cx.strokeStyle=cloth; cx.lineWidth=k*.06;
-    cx.beginPath(); cx.moveTo(x-k*.17,y+k*.03); cx.lineTo(x-k*.19-st,y+k*.17);
-    cx.moveTo(x+k*.17,y+k*.03); cx.lineTo(x+k*.19+st,y+k*.17); cx.stroke(); }
-  // badan
-  cx.fillStyle=cloth; cx.beginPath(); cx.ellipse(x,y+k*.12,k*.2,k*.14,0,0,7); cx.fill();
-  // kepala + rambut/kerudung
-  if(o.hijab){ cx.fillStyle=o.hijab; cx.beginPath(); cx.arc(x,hy,k*.15,0,7); cx.fill();
-    if(!away){ cx.fillStyle=skin; cx.beginPath(); cx.arc(x,hy,k*.1,0,7); cx.fill(); } }
-  else {
-    cx.fillStyle=skin; cx.beginPath(); cx.arc(x,hy,k*.12,0,7); cx.fill();
-    if(away){ if(o.hair!==0||cap){ cx.fillStyle=cap?'#1c1b19':(o.hairCol||'#1c1b19'); cx.beginPath(); cx.arc(x,hy,k*.125,0,7); cx.fill(); } }
-    else if(o.hair===1){ cx.fillStyle=o.hairCol||'#1c1b19'; cx.beginPath(); cx.arc(x,hy-k*.02,k*.125,Math.PI,0); cx.fill(); }
-    else if(o.hair===2){ cx.fillStyle=o.hairCol||'#1c1b19'; cx.beginPath(); cx.arc(x,hy-k*.02,k*.125,Math.PI,0); cx.fill();
-      cx.beginPath(); cx.arc(x,hy-k*.2,k*.05,0,7); cx.fill(); }
-    else if(o.hair===3){ cx.fillStyle='#b8b2a6'; cx.beginPath(); cx.arc(x,hy-k*.02,k*.125,Math.PI*1.05,-Math.PI*.05); cx.fill(); }
+function pips(s,k){ for(let i=1;i<s.lv;i++){ cx.fillStyle='#1c1b19'; dot(k*.36-(i-1)*k*.11,k*.33,k*.05); cx.fillStyle='#f2b134'; dot(k*.36-(i-1)*k*.11,k*.33,k*.035); } }
+// orang tampak atas-serong. o: cloth, skin, hair, hairCol, hijab, cap, fa (arah hadap), ph/amp (fase & besar langkah),
+// sit, pose ('fwd' tangan menjulur, 'up' angkat tangan, 'phone'), mood (-1 kesal … 1 senang), cane, glasses, bag, vip, badge
+function person(x,y,k,o){
+  const fx=Math.cos(o.fa), fy=Math.sin(o.fa), away=fy<-.4, hy=y-k*.08, sx=1-Math.abs(fx)*.45, sw=Math.sin(o.ph||0)*(o.amp||0);
+  cx.lineCap='round';
+  if(!o.sit){ // kaki melangkah searah jalan
+    cx.strokeStyle=o.vip||o.cap?'#1b1f2a':'#3a3226'; cx.lineWidth=k*.06;
+    for(const s of [-1,1]){ const hx=x+s*k*.06*sx, f=s*sw; cx.beginPath(); cx.moveTo(hx,y+k*.18); cx.lineTo(hx+fx*f*k*.11,y+k*.31+fy*f*k*.05); cx.stroke(); }
+    if(o.cane){ const cxp=x+k*.24*sx+fx*k*.05; cx.strokeStyle='#6e4b26'; cx.lineWidth=k*.03; cx.beginPath(); cx.moveTo(cxp,y+k*.12); cx.lineTo(cxp+fx*sw*k*.05,y+k*.33); cx.stroke(); }
   }
-  // mata mengikuti arah hadap (tak terlihat kalau membelakangi)
-  if(!away){ cx.fillStyle='#1c1b19'; const ex=fx*k*.035, ey=fy*k*.02;
-    cx.beginPath(); cx.arc(x-k*.045+ex,hy+ey,k*.018,0,7); cx.arc(x+k*.045+ex,hy+ey,k*.018,0,7); cx.fill(); }
-  if(cap){ cx.fillStyle='#1c1b19'; cx.beginPath(); cx.arc(x,hy-k*.04,k*.125,Math.PI,0); cx.fill(); cx.fillRect(x-k*.15,hy-k*.05,k*.3,k*.04); }
-}
-function cusFace(c){ // nasabah yang antre/dilayani menghadap loketnya; yang lain mengikuti arah jalan
-  if(c.target&&(c.state==='queue'||c.state==='serving')){ const p=center(c.target); let x=p.x-c.x,y=p.y-c.y; const l=Math.hypot(x,y)||1; return {x:x/l,y:y/l}; }
-  return {x:c.dirx||0,y:c.diry||0};
+  if(o.bag){ const bx=x-(k*.22*sx+k*.03)*(fx<0?-1:1); cx.fillStyle=o.bag; rr(bx-k*.06,y+k*.08,k*.12,k*.14,3); cx.fill(); }
+  // badan + kilau
+  cx.fillStyle=o.cloth; cx.beginPath(); cx.ellipse(x,y+k*.12,k*.2*sx+k*.02,k*.14,0,0,7); cx.fill();
+  cx.fillStyle='rgba(255,255,255,.13)'; cx.beginPath(); cx.ellipse(x-k*.05,y+k*.07,k*.09*sx,k*.05,0,0,7); cx.fill();
+  if(!away&&o.vip){ cx.fillStyle='#f4ecd8'; cx.beginPath(); cx.moveTo(x-k*.05,y+k*.0); cx.lineTo(x+k*.05,y+k*.0); cx.lineTo(x,y+k*.09); cx.fill(); cx.fillStyle='#b23a48'; cx.fillRect(x-k*.012,y+k*.02,k*.024,k*.09); }
+  if(o.badge&&!away){ cx.fillStyle='#f2b134'; dot(x-k*.08,y+k*.07,k*.025); }
+  // lengan
+  if(!o.sit||o.pose){ const sh=k*.17*sx; cx.strokeStyle=o.cloth; cx.lineWidth=k*.065;
+    const arm=(s,hx,hyy)=>{ cx.strokeStyle=o.cloth; cx.beginPath(); cx.moveTo(x+s*sh,y+k*.04); cx.lineTo(hx,hyy); cx.stroke(); cx.fillStyle=o.skin; dot(hx,hyy,k*.034); };
+    if(o.pose==='up'){ arm(-1,x-k*.22,y-k*.26); arm(1,x+k*.22,y-k*.26); }
+    else if(o.pose==='phone'){ arm(-1,x-k*.06,y+k*.13); arm(1,x+k*.06,y+k*.13); cx.fillStyle='#1c1b19'; rr(x-k*.05,y+k*.06,k*.1,k*.07,1); cx.fill(); cx.fillStyle='rgba(140,200,255,.8)'; rr(x-k*.04,y+k*.065,k*.08,k*.05,1); cx.fill(); }
+    else { for(const s of [-1,1]){ const f=-s*sw; if(o.pose==='fwd'&&s===1) arm(1,x+fx*k*.26+k*.06,y+k*.06+fy*k*.16); else arm(s,x+s*(sh+k*.02)+fx*f*k*.09,y+k*.18+fy*f*k*.05); } }
+  }
+  // kepala + rambut/kerudung; wajah bergeser ke arah hadap
+  const ox=fx*k*.035;
+  if(o.hijab){ cx.fillStyle=o.hijab; dot(x,hy,k*.15); if(!away){ cx.fillStyle=o.skin; dot(x+ox,hy+k*.01,k*.1); } }
+  else {
+    cx.fillStyle=o.skin; dot(x,hy,k*.12);
+    const hc=o.hair===3?'#b8b2a6':(o.hairCol||'#1c1b19');
+    if(away){ if(o.hair!==0||o.cap){ cx.fillStyle=o.cap?'#1c1b19':hc; dot(x,hy,k*.125); } }
+    else if(o.hair){ cx.fillStyle=hc; cx.beginPath(); cx.arc(x-ox*.6,hy-k*.02,k*.125,Math.PI*(o.hair===3?1.05:1),o.hair===3?-Math.PI*.05:0); cx.fill();
+      if(o.hair===2){ dot(x-ox*1.5,hy-k*.2,k*.05); } }
+  }
+  if(!away){ // mata, kacamata, mulut
+    const ex=x+ox, ey=hy+fy*k*.02, side=Math.abs(fx)>.75;
+    cx.fillStyle='#1c1b19';
+    if(side) dot(ex+fx*k*.04,ey,k*.018); else { dot(ex-k*.045,ey,k*.018); dot(ex+k*.045,ey,k*.018); }
+    if(o.glasses){ cx.strokeStyle='#1c1b19'; cx.lineWidth=k*.015; cx.beginPath(); if(side) cx.arc(ex+fx*k*.04,ey,k*.035,0,7); else { cx.arc(ex-k*.045,ey,k*.035,0,7); cx.moveTo(ex+k*.08,ey); cx.arc(ex+k*.045,ey,k*.035,0,7); } cx.stroke(); }
+    if(k>26&&!side){ const m=o.mood||0, my=hy+k*.065; cx.strokeStyle='#5a2a1a'; cx.lineWidth=k*.018; cx.beginPath();
+      if(m>.3) cx.arc(ex,my-k*.025,k*.035,.2*Math.PI,.8*Math.PI); else if(m<-.3) cx.arc(ex,my+k*.025,k*.033,1.2*Math.PI,1.8*Math.PI); else { cx.moveTo(ex-k*.025,my); cx.lineTo(ex+k*.025,my); }
+      cx.stroke(); }
+  }
+  if(o.cap){ cx.fillStyle='#1c1b19'; cx.beginPath(); cx.arc(x,hy-k*.04,k*.125,Math.PI,0); cx.fill(); if(!away) cx.fillRect(x-k*.15+ox,hy-k*.05,k*.3,k*.04); cx.fillStyle='#c9a55a'; dot(x+ox*.5,hy-k*.1,k*.022); }
 }
 function drawCust(c){
-  const moving=c.state==='walk'||c.state==='leave'||c.state==='wait';
-  const k=TS*1.0, y=c.y+(moving?Math.sin(c.bob)*1.5:0);
-  cx.fillStyle='rgba(60,40,10,.18)'; cx.beginPath(); cx.ellipse(c.x,c.y+k*.26,k*.2,k*.07,0,0,7); cx.fill();
-  const fc=cusFace(c);
-  person(c.x,y,c.cloth,c.skin,k,false,{ph:moving?c.bob:0,fx:fc.x,fy:fc.y,hair:c.hair,hairCol:c.hairCol,hijab:c.hijab});
+  const k=TS, bob=Math.abs(Math.sin(c.ph))*k*.03*c.amp, y=c.y-bob;
+  if(!c.sitting){ cx.fillStyle='rgba(60,40,10,.18)'; cx.beginPath(); cx.ellipse(c.x,c.y+k*.27,k*.2*(1-bob/k*3),k*.07,0,0,7); cx.fill(); }
+  const f=Math.max(0,c.pat/c.patMax);
+  let mood=f>.5?0:f>.25?-.5:-1, pose=null;
+  if(c.state==='leave') mood=c.angryOut||c.run?-1:c.happy?1:0;
+  if(c.state==='serving') { pose='fwd'; mood=.4; }
+  if(c.state==='caught') { pose='up'; mood=-1; } if(c.state==='escort') mood=-1;
+  if(c.sitting&&c.phone&&f>.4) pose='phone';
+  person(c.x,y,c.sitting?k*.86:k,{cloth:c.cloth,skin:c.skin,hair:c.hair,hairCol:c.hairCol,hijab:c.hijab,fa:c.fa,ph:c.ph,amp:c.amp,sit:c.sitting,pose,mood,cane:c.old,glasses:c.glasses,bag:c.sitting?null:c.bag,vip:c.vip});
+  if(c.run){ cx.fillStyle='#8a6a3a'; dot(c.x-c.dirx*k*.18,y+k*.05,k*.08); cx.fillStyle='#f2b134'; cx.font=`800 ${k*.1}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('$',c.x-c.dirx*k*.18,y+k*.055); }
   if(c.state==='leave'){
     if(c.angryOut){ // tanda kesal berdenyut di atas kepala
-      cx.save(); cx.translate(c.x+k*.2,y-k*.3); const p=1+Math.sin(c.bob*1.5)*.12; cx.scale(p,p); cx.fillStyle='#d7263d';
+      cx.save(); cx.translate(c.x+k*.2,y-k*.3); const p=1+Math.sin(tAll*14)*.12; cx.scale(p,p); cx.fillStyle='#d7263d';
       for(let i=0;i<4;i++){ cx.save(); cx.rotate(Math.PI/4+i*Math.PI/2); rr(-k*.022,-k*.11,k*.044,k*.085,k*.02); cx.fill(); cx.restore(); }
       cx.restore();
     }
     return;
   }
-  // gelembung kebutuhan + cincin kesabaran
-  const bx=c.x+k*.24, by=y-k*.4, r=k*.17;
-  cx.fillStyle='#fff'; cx.beginPath(); cx.arc(bx,by,r,0,7); cx.fill();
-  const f=Math.max(0,c.pat/c.patMax); cx.strokeStyle=f>.5?'#2e8b57':f>.25?'#f08a24':'#d7263d'; cx.lineWidth=2.5;
+  if(c.state==='caught'||c.state==='escort') return;
+  // gelembung kebutuhan + cincin kesabaran (makin kecil dan pudar saat duduk tenang)
+  const bx=c.sitting?c.x:c.x+k*.24, by=y-k*(c.sitting?.36:.4), r=k*(c.sitting?.12:.17);
+  cx.fillStyle=c.vip?'#fff4d6':'#fff'; dot(bx,by,r);
+  if(c.vip){ cx.strokeStyle='#c9a55a'; cx.lineWidth=1.5; cx.beginPath(); cx.arc(bx,by,r+2.5,0,7); cx.stroke(); }
+  cx.strokeStyle=f>.5?'#2e8b57':f>.25?'#f08a24':'#d7263d'; cx.lineWidth=2.5;
   cx.beginPath(); cx.arc(bx,by,r,-Math.PI/2,-Math.PI/2+f*Math.PI*2); cx.stroke();
   cx.fillStyle=NEEDCOL[c.need]; cx.font=`800 ${r*1.15}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(T('n_'+c.need),bx,by+1);
-  if(c.state==='wait'){ cx.fillStyle='#1c1b19'; cx.font=`800 ${r*1.2}px 'Plus Jakarta Sans'`; cx.fillText('?',c.x-k*.25,y-k*.35); }
+  if(c.state==='wait'&&!c.sitting){ cx.fillStyle='#1c1b19'; cx.font=`800 ${r*1.2}px 'Plus Jakarta Sans'`; cx.fillText('?',c.x-k*.25,y-k*.35); }
+}
+function drawGuard(s){
+  const g=s.g, k=TS*1.05, bob=Math.abs(Math.sin(g.ph))*k*.03*g.amp;
+  cx.fillStyle='rgba(60,40,10,.2)'; cx.beginPath(); cx.ellipse(g.x,g.y+k*.27,k*.2,k*.07,0,0,7); cx.fill();
+  person(g.x,g.y-bob,k,{cloth:'#2d3436',skin:s.skin,cap:true,badge:true,fa:g.fa,ph:g.ph,amp:g.amp,hair:1,pose:s.gs==='escort'?'fwd':null,mood:s.gs==='post'?0:-.5});
 }
 function drawCarpet(){ // karpet merah dari pintu masuk, dengan panah arah masuk
   const L=TS*2.1, w=TS*1.35;
@@ -625,16 +1004,24 @@ function drawCarpet(){ // karpet merah dari pintu masuk, dengan panah arah masuk
     else { cx.moveTo(ax,ay-s); cx.lineTo(ax-s,ay+s); cx.lineTo(ax+s,ay+s); }
     cx.closePath(); cx.fill(); }
 }
-function drawDoor(){
-  const k=TS, sw=Math.sin(doorT*Math.PI)*.5; // daun pintu mengayun saat dilewati
+function drawDoor(){ // pintu kaca geser otomatis: terbuka saat ada orang di dekatnya
+  const k=TS, o=doorO*doorO*(3-2*doorO);
   cx.save(); cx.translate(door.x,door.y); if(!portrait) cx.rotate(-Math.PI/2);
   cx.fillStyle='#b5651d'; rr(-k*.5,k*.26,k,k*.15,3); cx.fill(); // keset
-  cx.fillStyle='#7a2e1f'; rr(-k*.9,-k*.22,k*1.8,k*.44,6); cx.fill();
-  cx.fillStyle='#a8d5e2'; cx.globalAlpha=.85;
-  cx.save(); cx.translate(-k*.78,0); cx.rotate(sw); rr(0,-k*.12,k*.74,k*.24,3); cx.fill(); cx.restore();
-  cx.save(); cx.translate(k*.78,0); cx.rotate(-sw); rr(-k*.74,-k*.12,k*.74,k*.24,3); cx.fill(); cx.restore();
-  cx.globalAlpha=1; cx.restore();
+  cx.fillStyle='#5a5f63'; rr(-k*.95,-k*.2,k*1.9,k*.4,6); cx.fill();
+  cx.fillStyle='#2b2f31'; rr(-k*.86,-k*.06,k*1.72,k*.12,3); cx.fill();
+  cx.save(); rr(-k*.86,-k*.2,k*1.72,k*.4,4); cx.clip();
+  for(const s of [-1,1]){ const x0=s<0?-k*.84-o*k*.7:o*k*.7;
+    cx.fillStyle='rgba(168,213,226,.85)'; rr(x0,-k*.1,k*.84,k*.2,3); cx.fill();
+    cx.fillStyle='rgba(255,255,255,.6)'; cx.fillRect(x0+k*.1,-k*.08,k*.05,k*.16); cx.fillStyle='#8d9599'; cx.fillRect(s<0?x0+k*.8:x0,-k*.1,k*.04,k*.2); }
+  cx.restore(); cx.restore();
+  if(closing&&doorO<.5){ cx.fillStyle='#d7263d'; rr(door.x-k*.36,door.y-k*.13,k*.72,k*.26,4); cx.fill(); cx.fillStyle='#fff'; cx.font=`800 ${k*.15}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(LANG==='id'?'TUTUP':'CLOSED',door.x,door.y+1); }
 }
+function drawFly(f){ const u=f.t/f.dur, e=u*u*(3-2*u), x=f.x0+(f.x1-f.x0)*e, y=f.y0+(f.y1-f.y0)*e-Math.sin(u*Math.PI)*TS*.35, k=TS;
+  cx.save(); cx.translate(x,y); cx.rotate(Math.sin(u*9)*.5);
+  if(f.kind==='cash'){ cx.fillStyle='#4f9a5c'; rr(-k*.09,-k*.05,k*.18,k*.1,2); cx.fill(); cx.fillStyle='#bfe3c4'; dot(0,0,k*.025); }
+  else { cx.fillStyle='#fff'; rr(-k*.07,-k*.09,k*.14,k*.18,2); cx.fill(); cx.fillStyle='#9aa'; for(let i=0;i<3;i++) cx.fillRect(-k*.05,-k*.05+i*k*.04,k*.1,k*.015); }
+  cx.restore(); }
 function render(){
   cx.clearRect(0,0,W,H);
   // dinding luar: dua nada + lis kuningan
@@ -645,42 +1032,52 @@ function render(){
   if(!floorImg) makeFloor(); cx.drawImage(floorImg,OX,OY,COLS*TS,ROWS*TS);
   drawCarpet();
   drawDoor();
-  if(hover&&running&&!grid[hover.y][hover.x]&&tool!=='jual'){
-    const ok=kas>=ST[tool].cost; cx.fillStyle=ok?'rgba(15,82,87,.18)':'rgba(215,38,61,.18)'; cx.fillRect(OX+hover.x*TS,OY+hover.y*TS,TS,TS);
-    if(tool==='satpam'){ cx.strokeStyle='rgba(45,52,54,.35)'; cx.setLineDash([4,5]); cx.beginPath(); cx.arc(OX+(hover.x+.5)*TS,OY+(hover.y+.5)*TS,ST.satpam.radius*TS,0,7); cx.stroke(); cx.setLineDash([]); }
+  if(hover&&running&&!grid[hover.y][hover.x]&&toolOpen(tool)){
+    const ok=kas>=costOf(tool); cx.fillStyle=ok?'rgba(15,82,87,.18)':'rgba(215,38,61,.18)'; cx.fillRect(OX+hover.x*TS,OY+hover.y*TS,TS,TS);
+    if(tool==='satpam'){ cx.strokeStyle='rgba(45,52,54,.35)'; cx.setLineDash([4,5]); cx.beginPath(); cx.arc(OX+(hover.x+.5)*TS,OY+(hover.y+.5)*TS,ST.satpam.radius*mod.radius*TS,0,7); cx.stroke(); cx.setLineDash([]); }
   }
+  if(popSt){ const p=center(popSt); cx.strokeStyle='#f2b134'; cx.lineWidth=3; rr(p.x-TS*.5+2,p.y-TS*.5+2,TS-4,TS-4,6); cx.stroke(); }
   // urutan gambar menurut y supaya yang di depan menutupi yang di belakang
-  const all=[...stations.map(s=>({y:center(s).y,f:()=>drawStation(s)})),...custs.map(c=>({y:c.y,f:()=>drawCust(c)}))];
+  const all=[];
+  for(const s of stations){ all.push({y:center(s).y,f:()=>drawStation(s)}); if(s.g) all.push({y:s.g.y+.01,f:()=>drawGuard(s)}); }
+  for(const c of custs) all.push({y:c.y,f:()=>drawCust(c)});
   all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
-  for(const p of parts){ cx.globalAlpha=Math.max(0,p.t/p.tt); cx.fillStyle=p.col; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); }
+  for(const f of flies) drawFly(f);
+  for(const p of parts){ cx.globalAlpha=Math.max(0,p.t/p.tt); cx.fillStyle=p.col; dot(p.x,p.y,p.r); }
   cx.globalAlpha=1;
+  // cahaya: sore makin jingga, listrik padam meredup
+  const bw=COLS*TS+16, bh=ROWS*TS+16, warm=Math.max(0,Math.min(1,dayT/DAY)-.45)/.55;
+  if(warm>0){ cx.fillStyle=`rgba(255,140,50,${(warm*.11).toFixed(3)})`; cx.fillRect(OX-8,OY-8,bw,bh); }
+  if(atmOff()){ cx.fillStyle=`rgba(10,15,35,${(.26+Math.random()*.03).toFixed(3)})`; cx.fillRect(OX-8,OY-8,bw,bh); }
   for(const f of floats){ const sc=.6+.4*Math.min(1,(1.4-f.t)*6), fy=f.y-(1.4-f.t)*TS*.5;
-    cx.save(); cx.translate(f.x,fy); cx.scale(sc,sc); cx.globalAlpha=Math.min(1,f.t*1.5); cx.fillStyle=f.col; cx.font=`800 ${TS*.26}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.strokeStyle='#fbf6ea'; cx.lineWidth=3; cx.strokeText(f.txt,0,0); cx.fillText(f.txt,0,0); cx.restore(); }
+    cx.save(); cx.translate(f.x,fy); cx.scale(sc,sc); cx.globalAlpha=Math.min(1,f.t*1.5); cx.fillStyle=f.col; cx.font=`800 ${TS*.24}px 'Plus Jakarta Sans'`; cx.textAlign='center'; cx.textBaseline='middle'; cx.strokeStyle='#fbf6ea'; cx.lineWidth=3; cx.strokeText(f.txt,0,0); cx.fillText(f.txt,0,0); cx.restore(); }
   cx.globalAlpha=1;
-  if(dayFlash>0){ cx.fillStyle=`rgba(242,177,52,${(dayFlash*.22).toFixed(3)})`; cx.fillRect(OX-8,OY-8,COLS*TS+16,ROWS*TS+16); }
+  if(dayFlash>0){ cx.fillStyle=`rgba(242,177,52,${(dayFlash*.22).toFixed(3)})`; cx.fillRect(OX-8,OY-8,bw,bh); }
+  placePop();
 }
 
 // ---------------------------------------------------------------- input
 function ptr(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
-cv.addEventListener('pointerdown',e=>{ if(!running||paused) return; const c=cellAt(...Object.values(ptr(e))); if(c) place(c); });
+cv.addEventListener('pointerdown',e=>{ if(!running||paused||between) return; if(popSt){ closePop(); return; } const p=ptr(e), c=cellAt(p.x,p.y); if(c) place(c); });
 cv.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; const p=ptr(e); hover=cellAt(p.x,p.y); });
 cv.addEventListener('pointerleave',()=>hover=null);
 window.addEventListener('keydown',e=>{
-  if(e.key==='p'||e.key==='P'||e.key==='Escape'){ togglePause(); return; }
+  if(between&&'123'.includes(e.key)){ pickPerk(+e.key-1); return; }
+  if(e.key==='p'||e.key==='P'||e.key==='Escape'){ if(popSt){ closePop(); return; } togglePause(); return; }
   if(!running) { if(e.key==='Enter'&&$('menu').classList.contains('on')) startGame(); return; }
   if(e.key==='f'||e.key==='F'||e.key===' '){ $('spdB').click(); e.preventDefault(); return; }
-  const t=TOOLS.find(k=>k!=='jual'&&ST[k].key===e.key); if(t){ tool=t; buildTools(); }
-  if(e.key==='x'||e.key==='X'||e.key==='0'){ tool='jual'; buildTools(); }
+  const open=TOOLS.filter(toolOpen), n=+e.key; if(n>=1&&n<=open.length){ tool=open[n-1]; seenTools[tool]=1; buildTools(); }
 });
 
 // ---------------------------------------------------------------- putaran
-let last=performance.now(), hudAcc=0;
+let last=performance.now(), hudAcc=0, tkAcc=0;
 function frame(now){
   const raw=Math.min(.1,(now-last)/1000); last=now;
-  if(running&&!paused&&!over){ // sub-langkah supaya 3× tetap akurat
-    const steps=speed; for(let i=0;i<steps&&running;i++) update(raw);
+  if(running&&!paused&&!over&&!between){ // sub-langkah supaya 3× tetap akurat
+    const steps=speed; for(let i=0;i<steps&&running&&!between;i++) update(raw);
     hudAcc+=raw; if(hudAcc>.15){ hudAcc=0; hud(); }
   }
+  if(running){ tkAcc+=raw; if(tkAcc>.25){ updTicker(tkAcc); tkAcc=0; } }
   if(running||over) render();
   requestAnimationFrame(frame);
 }
