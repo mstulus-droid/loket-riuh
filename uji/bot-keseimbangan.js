@@ -3,7 +3,7 @@
 // Mengembalikan JSON per gaya (naive, human, slow, good): hari kalah, sebab, dan ringkasan tiap hari.
 const RUNS=5, MAXDAY=40, STYLES=(window.LR_STYLES||['naive','human','slow','good']); let RES=true;
 function cellsByDoor(){ const out=[]; for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(!grid[y][x]){ const p={x:OX+(x+.5)*TS,y:OY+(y+.5)*TS}; out.push({x,y,d:Math.hypot(p.x-door.x,p.y-door.y)}); } return out.sort((a,b)=>a.d-b.d); }
-function build(type,far){ if(!toolOpen(type)||kas-costOf(type)<(RES?wageDue()*.8:0)||kas<costOf(type)) return false; const cs=cellsByDoor(); if(!cs.length) return false; const c=far?cs[Math.min(cs.length-1,2)]:cs[0]; tool=type; place(c); return true; }
+function build(type,far){ if(!toolOpen(type)||kas-costOf(type)<(RES?wageDue()*.8:0)||kas<costOf(type)) return false; const cs=cellsByDoor().filter(c=>canPlace(c.x,c.y,type)); if(!cs.length) return false; const c=far?cs[Math.min(cs.length-1,2)]:cs[0]; tool=type; place(c); return true; }
 const cnt=t=>stations.filter(s=>s.type===t).length;
 function act(style){
   for(const s of stations) if(s.type==='atm'&&s.stock<=0) refill(s);
