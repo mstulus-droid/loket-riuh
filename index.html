@@ -220,11 +220,13 @@ const I18N={
   hint0:'Ketuk lantai untuk memasang Teller. Nasabah masuk dari pintu.',
   hint1:'Pasang CS untuk nasabah buka rekening (R). Kursi tunggu membuat nasabah lebih sabar.',
   hintUp:'Kas sudah cukup. Ketuk loket yang ada untuk meningkatkannya: layanannya jadi lebih cepat.',
-  new2:'Nasabah kredit (K) mulai datang: ke CS dulu, lalu ke Analis. Penipu ikut menyusup, jadi pasang Satpam dekat pintu.',
-  new3:'Debitur mulai datang membayar angsuran (A) di Teller. Nasabah yang pulang kesal bisa kembali membawa komplain (!) ke CS.',
-  new4:'Nasabah prioritas (★) datang menaruh deposito. Mereka hanya mau dilayani di meja Prioritas (VIP).',
-  new5:'Nasabah bayar tagihan listrik, air, dan BPJS (B) mulai datang. Bisa di Teller atau ATM.',
-  new6:'Direksi bisa berkunjung mendadak. Selama kunjungan, nasabah yang pulang kesal dihitung dua kali.',
+  new3:'Nasabah kredit (K) mulai datang: ke CS dulu, lalu ke Analis. Satpam juga sudah bisa dipasang.',
+  new4:'Penipu mulai menyusup, menyamar jadi nasabah tarik tunai atau kredit. Pasang Satpam dekat pintu.',
+  new5:'Debitur mulai datang membayar angsuran (A) di Teller. Makin banyak kredit cair, makin ramai yang mengangsur.',
+  new6:'Nasabah yang pulang kesal bisa kembali membawa komplain (!) ke CS. Kalau dilayani, reputasi pulih.',
+  new7:'Nasabah bayar tagihan listrik, air, dan BPJS (B) mulai datang. Bisa di Teller atau ATM.',
+  new9:'Nasabah prioritas (★) datang menaruh deposito. Mereka hanya mau dilayani di meja Prioritas (VIP).',
+  new11:'Direksi bisa berkunjung mendadak. Selama kunjungan, nasabah yang pulang kesal dihitung dua kali.',
   empty:'KOSONG',
   tutup:'Pukul 15.00. Pintu ditutup, nasabah yang masih di dalam tetap dilayani.',
   al_wage:'Awas, gaji sore ini {g}. Sisakan kas, jangan dipakai membangun dulu.',
@@ -276,11 +278,13 @@ const I18N={
   hint0:'Tap the floor to place a Teller. Customers enter through the door.',
   hint1:'Place a service Desk for new accounts (A). Waiting seats make customers more patient.',
   hintUp:'You have cash to spare. Tap a counter to upgrade it and serve faster.',
-  new2:'Loan customers (L) start coming: Desk first, then Loans. Fraudsters sneak in too, so put a Guard near the door.',
-  new3:'Borrowers come back to pay installments (I) at the Teller. Customers who left angry may return with a complaint (!) for the Desk.',
-  new4:'Priority customers (★) arrive with term deposits. They only accept the Priority desk (VIP).',
-  new5:'Bill payers (B) start coming for power, water and health insurance. Teller or ATM.',
-  new6:'The board may drop by unannounced. During the visit, every angry customer counts twice.',
+  new3:'Loan customers (L) start coming: Desk first, then Loans. Guards can now be placed too.',
+  new4:'Fraudsters start sneaking in, posing as withdrawal or loan customers. Put a Guard near the door.',
+  new5:'Borrowers come back to pay installments (I) at the Teller. The more loans you grant, the more of them.',
+  new6:'Customers who left angry may return with a complaint (!) for the Desk. Resolve it to win reputation back.',
+  new7:'Bill payers (B) start coming for power, water and health insurance. Teller or ATM.',
+  new9:'Priority customers (★) arrive with term deposits. They only accept the Priority desk (VIP).',
+  new11:'The board may drop by unannounced. During the visit, every angry customer counts twice.',
   empty:'EMPTY',
   tutup:'15:00. Doors closed. Customers still inside will be served.',
   al_wage:'Heads up: wages due this afternoon are {g}. Keep cash in hand before building more.',
@@ -357,9 +361,9 @@ const ST={
   atm:   {cost:200,wage:10,serve:['T','B'],time:{T:1.5,B:1.9},col:'#3a6ea5',stock:14,day:1},
   cs:    {cost:280,wage:40,serve:['R','K','C'],time:{R:4.6,K:3.4,C:5.5},col:'#b5651d',day:1},
   kursi: {cost:90,wage:0,serve:[],col:'#8a6a45',day:1},
-  analis:{cost:450,wage:60,serve:['K2'],time:{K2:6},col:'#6b3fa0',day:2},
-  satpam:{cost:220,wage:30,serve:[],col:'#2d3436',radius:2.3,day:2},
-  prior: {cost:650,wage:80,serve:['D'],time:{D:5.5},col:'#a07a2c',day:4},
+  analis:{cost:450,wage:60,serve:['K2'],time:{K2:6},col:'#6b3fa0',day:3},
+  satpam:{cost:220,wage:30,serve:[],col:'#2d3436',radius:2.3,day:3},
+  prior: {cost:650,wage:80,serve:['D'],time:{D:5.5},col:'#a07a2c',day:9},
 };
 const TOOLS=Object.keys(ST);
 // per tingkat (indeks = Lv): lama layanan, gaji, biaya naik ke tingkat itu (× harga pasang)
@@ -368,22 +372,23 @@ const NPL=[0,.05,.03,.015]; // peluang macet per kredit per hari, menurut tingka
 const NEEDCOL={S:'#2e8b57',T:'#3a6ea5',R:'#d18f1b',K:'#6b3fa0',K2:'#6b3fa0',A:'#0f7c6b',B:'#5d6d7e',C:'#d7263d',D:'#a07a2c'};
 const INCOME={S:14,T:9,R:24,K:0,K2:90,A:22,B:5,C:0,D:110};
 const WHO={S:'teller',T:'teller',R:'cs',K:'cs',K2:'analis',A:'teller',B:'teller',C:'cs',D:'prior'};
-const NEED_DAY={S:1,T:1,R:1,K:2,K2:2,A:3,C:3,D:4,B:5};
+const NEED_DAY={S:1,T:1,R:1,K:3,K2:3,A:5,C:6,B:7,D:9}; // satu hal baru tiap 2–3 hari
+const FRAUD_DAY=4;
 const MAXIN=90, READY=4, DAY=75, CAP=5, PATIENCE=28, REFILL=60, CATCH=.85, START_KAS=1200, KAS_MIN=-300, CLOSE_MAX=14, NPL_LOSS=80;
 const EVENTS={
-  gajian:{dur:22,ic:'💸',spawn:2,mix:{T:62,S:18,R:8,B:12},day:2},
-  promo:{dur:22,ic:'🎟️',spawn:1.8,mix:{S:72,T:14,R:14},setor:1.5,day:2},
-  lambat:{dur:20,ic:'🐢',slow:2,fix:120,day:2},
-  penipu:{dur:18,ic:'🕵️',fraud:.35,day:3},
-  padam:{dur:16,ic:'⚡',slow:1.4,atmOff:true,fix:150,day:4},
-  direksi:{dur:24,ic:'👔',watch:true,day:6},
+  gajian:{dur:22,ic:'💸',spawn:2,mix:{T:62,S:18,R:8,B:12},day:3},
+  promo:{dur:22,ic:'🎟️',spawn:1.8,mix:{S:72,T:14,R:14},setor:1.5,day:3},
+  lambat:{dur:20,ic:'🐢',slow:2,fix:120,day:3},
+  penipu:{dur:18,ic:'🕵️',fraud:.35,day:6},
+  padam:{dur:16,ic:'⚡',slow:1.4,atmOff:true,fix:150,day:8},
+  direksi:{dur:24,ic:'👔',watch:true,day:11},
 };
 // kebijakan harian: dipilih satu dari tiga tiap sore
 const PERK={
   latih:{max:3,go:()=>mod.speed*=.88}, ac:{max:2,go:()=>mod.pat*=1.15}, tamasha:{max:2,go:()=>mod.fund*=1.3},
-  cctv:{max:2,day:2,go:()=>{mod.radius*=1.25;mod.catchAdd+=.05;}}, asuransi:{max:1,day:2,go:()=>mod.fraudLoss*=.5},
-  cit:{max:1,go:()=>mod.cit=true}, komite:{max:2,day:3,go:()=>mod.npl*=.5}, efisien:{max:2,go:()=>mod.wage*=.88},
-  kredit:{max:2,day:2,go:()=>{mod.kmix*=1.3;mod.loanInc*=1.2;}},
+  cctv:{max:2,day:4,go:()=>{mod.radius*=1.25;mod.catchAdd+=.05;}}, asuransi:{max:1,day:4,go:()=>mod.fraudLoss*=.5},
+  cit:{max:1,go:()=>mod.cit=true}, komite:{max:2,day:5,go:()=>mod.npl*=.5}, efisien:{max:2,go:()=>mod.wage*=.88},
+  kredit:{max:2,day:3,go:()=>{mod.kmix*=1.3;mod.loanInc*=1.2;}},
   modal:{max:99,go:()=>{kas+=modalAmt();}}, citra:{max:99,go:()=>{rep=Math.min(100,rep+20);}},
 };
 const modalAmt=()=>400+day*80;
@@ -438,7 +443,7 @@ function makeFloor(){
 
 // ---------------------------------------------------------------- toolbar
 const toolOpen=k=>ST[k].day<=day;
-const costOf=k=>Math.round(ST[k].cost*Math.pow(1.08,stations.filter(s=>s.type===k).length)); // makin banyak, makin mahal merekrut
+const costOf=k=>Math.round(ST[k].cost*Math.pow(1.06,stations.filter(s=>s.type===k).length)); // makin banyak, makin mahal merekrut
 function buildTools(){
   const n=$('tools'); n.innerHTML='';
   for(const k of TOOLS){
@@ -563,25 +568,25 @@ function needMix(){
   let m;
   if(ev&&EVENTS[ev.id].mix) m={...EVENTS[ev.id].mix};
   else if(day===1) m={S:42,T:40,R:18};
-  else { m={S:30,T:34,R:13,K:Math.min(22,10+day*2)*mod.kmix,B:14,D:Math.min(9,3+day*.6),A:Math.min(26,loans.length*1.2)}; }
+  else { m={S:30,T:34,R:13,K:Math.min(22,10+day*2)*mod.kmix,B:14,D:Math.min(9,3+(day-9)*.6),A:Math.min(26,loans.length*1.2)}; }
   for(const k in m) if(!needOpen(k)||!m[k]) delete m[k];
   return m;
 }
 function pick(mix){ let tot=0; for(const k in mix) tot+=mix[k]; let r=Math.random()*tot; for(const k in mix){ r-=mix[k]; if(r<=0) return k; } return 'S'; }
-function fraudRate(){ if(ev&&EVENTS[ev.id].fraud) return EVENTS[ev.id].fraud; return day<2?0:Math.min(.28,.04+day*.025); }
+function fraudRate(){ if(ev&&EVENTS[ev.id].fraud) return EVENTS[ev.id].fraud; return day<FRAUD_DAY?0:Math.min(.25,.02+(day-FRAUD_DAY)*.02); }
 function spawnInterval(){ // reputasi tinggi menarik lebih banyak nasabah
-  let b=Math.max(.06,3.0*Math.pow(.8,day-1))*(1.25-rep/200)/rush(); if(ev&&EVENTS[ev.id].spawn) b/=EVENTS[ev.id].spawn; return b; }
+  let b=Math.max(.06,3.0*Math.pow(.88,day-1))*(1.25-rep/200)/rush(); if(ev&&EVENTS[ev.id].spawn) b/=EVENTS[ev.id].spawn; return b; }
 // nasabah datang bergelombang: ramai saat buka (08.00) dan jam istirahat siang (12.00), sepi di antaranya
 function rush(){ const u=dayT/DAY; return .78+.5*Math.exp(-(((u-.06)/.09)**2))+.75*Math.exp(-(((u-.58)/.09)**2)); }
 const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'], CLOTH=['#e76f51','#2a9d8f','#e9c46a','#264653','#f4a261','#8ab17d','#b56576','#457b9d'];
 const BAGS=['#6e4b26','#b56576','#264653','#c9a55a'];
 const inward=()=>portrait?-Math.PI/2:0;
 function spawn(need){
-  if(custs.length>=MAXIN){ rep=Math.max(0,rep-.5); stat.turned++; if(tAll-lastFull>2){ lastFull=tAll; addFloat(door,T('fl_full'),'#c0392b'); } return; }
+  if(custs.length>=MAXIN){ rep=Math.max(0,rep-.25); stat.turned++; if(tAll-lastFull>2){ lastFull=tAll; addFloat(door,T('fl_full'),'#c0392b'); } return; }
   need=need||pick(needMix());
   const fraud=(need==='T'||need==='K')&&Math.random()<fraudRate()*2.2;
   const vip=need==='D', old=!vip&&Math.random()<.13;
-  let pat=(PATIENCE-Math.min(14,(day-1)*1.4))*mod.pat; if(need==='C') pat*=1.3; if(vip) pat*=.8; if(old) pat*=1.15;
+  let pat=(PATIENCE-Math.min(12,(day-1)*.7))*mod.pat; if(need==='C') pat*=1.3; if(vip) pat*=.8; if(old) pat*=1.15;
   const hijab=Math.random()<.18?['#8ab17d','#b56576','#457b9d','#e76f51'][(Math.random()*4)|0]:null;
   const c={x:door.x,y:door.y,need,fraud,old,vip,pat,patMax:pat,state:'new',target:null,retry:0,checked:[],
     skin:SKIN[(Math.random()*SKIN.length)|0],cloth:vip?'#1f2a44':CLOTH[(Math.random()*CLOTH.length)|0],reason:null,
@@ -642,7 +647,7 @@ function startEvent(){
 }
 function endEvent(){
   if(ev&&EVENTS[ev.id].watch&&ev.bad===0){ rep=Math.min(100,rep+10); okNote(T('direksiOk')); SFX.day(); }
-  ev=null; nextEv=tAll+Math.max(8,20-day*2)+Math.random()*20;
+  ev=null; nextEv=tAll+Math.max(10,32-day*1.5)+Math.random()*20;
 }
 $('bFix').onclick=()=>{ const d=ev&&EVENTS[ev.id]; if(d&&d.fix&&kas>=d.fix){ kas-=d.fix; endEvent(); hud(); } };
 
@@ -700,7 +705,7 @@ function finish(s,c){
   if(c.need==='T') fly(center(s),c,'cash'); else if(c.need==='K2'||c.need==='R') fly(center(s),c,'doc');
   if(c.need==='K'){ c.need='K2'; c.target=null; c.pat=Math.max(c.pat,16); c.patMax=Math.max(c.patMax,c.pat); route(c); return; }
   served++; dstat.served++;
-  let r=Math.max(.15,.6*Math.pow(.9,day-1)); if(c.need==='C'){ r=3; addFloat(c,T('fl_solved'),'#0f5257'); } else if(c.need==='D') r=2;
+  let r=Math.max(.15,.6*Math.pow(.95,day-1)); if(c.need==='C'){ r=3; addFloat(c,T('fl_solved'),'#0f5257'); } else if(c.need==='D') r=2;
   rep=Math.min(100,rep+r);
   if(c.need==='K2') loans.push(s.lv);
   if(c.need==='A'&&loans.length&&Math.random()<.2) loans.splice((Math.random()*loans.length)|0,1); // lunas
@@ -711,7 +716,7 @@ function update(dt){
   if(!closing){
     spawnAcc+=dt; const iv=spawnInterval(); while(spawnAcc>=iv){ spawnAcc-=iv; spawn(); }
     while(complaints.length&&complaints[0]<=tAll){ complaints.shift(); spawn('C'); }
-    if(day>=2){ if(!ev&&nextEv===0) nextEv=tAll+12+Math.random()*16; if(!ev&&tAll>=nextEv&&dayT<DAY-14) startEvent(); }
+    if(day>=3){ if(!ev&&nextEv===0) nextEv=tAll+15+Math.random()*20; if(!ev&&tAll>=nextEv&&dayT<DAY-14) startEvent(); }
     if(dayT>=DAY){ closing=true; closeT=0; complaints=[]; if(ev) endEvent(); }
   } else {
     closeT+=dt;
@@ -782,7 +787,7 @@ function update(dt){
 }
 
 // ---------------------------------------------------------------- pergantian hari
-function wageDue(){ let g=0; for(const s of stations) g+=ST[s.type].wage*LV_WAGE[s.lv]; return Math.round(g*(1+.14*(day-1))*mod.wage); }
+function wageDue(){ let g=0; for(const s of stations) g+=ST[s.type].wage*LV_WAGE[s.lv]; return Math.round(g*Math.pow(1.08,day-1)*mod.wage); }
 function endDay(){
   between=true; closePop();
   const g=wageDue(); kas-=g; dstat.wage=g;

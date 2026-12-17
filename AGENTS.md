@@ -5,16 +5,20 @@ Game manajemen kantor cabang bank, bagian dari Rhadzor Arcade. Nasabah masuk dar
 Gagasan permainan (trafik bertipe, dua nyawa, tombol 3×, tips saat kalah) terilhami pshenok/server-survival (MIT). Kodenya ditulis sendiri, tidak disalin. Purwarupa dibuat 16 Des 2026; belum punya repo, Pages, maupun kartu di studio.
 
 ## Kebutuhan dan loket bertahap
-| Hari | Kebutuhan baru | Dilayani di |
+| Hari | Yang baru | Dilayani di |
 |---|---|---|
 | 1 | Setor S, Tarik T, Rekening R | Teller (S,T), ATM (T), CS (R). Kursi tunggu tersedia. |
-| 2 | Kredit K, penipu | CS lalu Analis (K→K2). Analis dan Satpam terbuka. |
-| 3 | Angsuran A, Komplain ! | Teller (A); CS (!). Komplain datang dari 35% nasabah yang pulang kesal. |
-| 4 | Deposito ★ (nasabah prioritas) | Meja Prioritas saja (di bilah alat: "VIP"). |
-| 5 | Bayar tagihan B | Teller atau ATM (ATM kosong tetap bisa melayani B). |
-| 6 | Kejadian kunjungan Direksi | — |
+| 3 | Kredit K; Analis dan Satpam terbuka | CS lalu Analis (K→K2). |
+| 4 | Penipu (`FRAUD_DAY`) | Dicegat Satpam. |
+| 5 | Angsuran A | Teller. |
+| 6 | Komplain ! (35% nasabah yang pulang kesal kembali) | CS. |
+| 7 | Bayar tagihan B | Teller atau ATM (ATM kosong tetap bisa melayani B). |
+| 9 | Deposito ★ (nasabah prioritas) | Meja Prioritas saja (di bilah alat: "VIP"). |
+| 11 | Kejadian kunjungan Direksi | — |
 
-Kejadian (`EVENTS`, mulai hari 2, menurut `day`): gajian, promo Tamasha, core banking lambat (bisa dihentikan dengan biaya), rombongan penipu (hari 3), listrik padam (hari 4, ATM mati, bisa dihentikan dengan genset), kunjungan Direksi (hari 6, nasabah kesal dihitung dua kali, +10 reputasi kalau lolos tanpa keluhan).
+Satu hal baru tiap 2–3 hari, atas permintaan pemilik 17 Des 2026 ("jangan terburu-buru, kalah di hari 6"). Jangan dirapatkan lagi tanpa mengukur ulang dengan bot gaya `human`.
+
+Kejadian (`EVENTS`, mulai hari 3, menurut `day`): gajian, promo Tamasha, core banking lambat (bisa dihentikan dengan biaya), rombongan penipu (hari 6), listrik padam (hari 8, ATM mati, bisa dihentikan dengan genset), kunjungan Direksi (hari 11, nasabah kesal dihitung dua kali, +10 reputasi kalau lolos tanpa keluhan). Jeda antarkejadian `max(10, 32 − hari×1,5) + acak 20` detik.
 
 ## Stack
 - Satu berkas `index.html`: CSS, overlay HTML, JS (kanvas 2D, Web Audio sintetis). Tanpa build.
@@ -39,8 +43,8 @@ Kejadian (`EVENTS`, mulai hari 2, menurut `day`): gajian, promo Tamasha, core ba
 - Posisi nasabah dalam piksel; sesudah `resize` atau perluasan mereka berjalan ke posisi baru, tidak dipindah seketika.
 - Nama kelas CSS dipakai bersama antara bilah alat dan laporan pernah bentrok (`.nw`); kotak "Mulai besok" sekarang `.dnew`.
 
-## Keseimbangan (diukur 17 Des 2026)
-- Kedatangan: interval `max(0,06; 3,0×0,8^(hari−1)) × (1,25 − rep/200) / rush()`. `rush()` = gelombang ramai jam 08.00 dan 12.00. Tak ada batas atas lagi; luas lantai yang jadi pembatas. Lobi berisi 90 orang = nasabah baru balik badan (−0,5 reputasi).
-- Kesabaran `28 − min(14, (hari−1)×1,4)` detik. Tambahan reputasi per layanan `max(0,15; 0,6×0,9^(hari−1))`. Gaji naik 14%/hari.
-- Bot `uji/bot-keseimbangan.js` (5 permainan per gaya, dijalankan lewat `periksa.py --aksi "skrip:…"`): pemain malas (1 teller + 1 CS) kalah hari 3–4; bot yang langsung membangun saat antrean ≥3 kalah hari 15–22; bot yang bereaksi tiap 8 detik kalah hari 15–19. Hampir semua karena reputasi. Bot bereaksi lebih cepat dari manusia.
-- Belum beres: hari 5–12 masih tenang untuk pemain yang rajin membangun (bot nyaris nol nasabah kesal), dan kas pemain kuat tetap menumpuk puluhan juta di akhir walau sudah ada peningkatan dan perluasan.
+## Keseimbangan (diukur ulang 17 Des 2026, sesudah pemilik kalah di hari 6)
+- Kedatangan: interval `max(0,06; 3,0×0,88^(hari−1)) × (1,25 − rep/200) / rush()`. `rush()` = gelombang ramai jam 08.00 dan 12.00. Tak ada batas atas; luas lantai yang jadi pembatas. Lobi berisi 90 orang = nasabah baru balik badan (−0,25 reputasi).
+- Penipu `min(0,25; 0,02 + (hari−4)×0,02)` mulai hari 4. Kesabaran `28 − min(12, (hari−1)×0,7)` detik. Tambahan reputasi per layanan `max(0,15; 0,6×0,95^(hari−1))`. Gaji ×1,08 per hari. Harga loket +6% per loket sejenis.
+- Bot `uji/bot-keseimbangan.js` (5 permainan per gaya; `window.LR_STYLES` untuk memilih gaya). Hasil hari kalah: `naive` (1 teller + 1 CS) 6–7; `human` (satu tindakan tiap 12 detik, tanpa peningkatan/perluasan, mendekati pemain biasa) 17–24; `slow` (tiap 8 detik) 32–40; `good` (tiap 3 detik) 33–40. Hampir semua karena reputasi, dengan reputasi turun selama 2–3 hari terakhir.
+- Belum beres: kas pemain yang bertahan tetap menumpuk puluhan juta, dan kerugian penipu di hari 20-an besar kalau satpam cuma satu.
