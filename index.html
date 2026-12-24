@@ -1160,5 +1160,7 @@ let ledN=1; setInterval(()=>{ if(!$('menu').classList.contains('on')) return; le
 $('bestV').textContent=store.get('lr_best')||0;
 syncSnd(); layoutFor(); applyLang(); requestAnimationFrame(frame);
 </script>
+<!-- Akun Rhadzor: simpan progres. Hanya di rhadzor.id, jadi portal game tidak memuatnya. -->
+<script>if(location.hostname.endsWith('.rhadzor.id')){const s=document.createElement('script');s.type='module';s.src='https://akun.rhadzor.id/simpan.js';document.head.append(s);}</script>
 </body>
 </html>
